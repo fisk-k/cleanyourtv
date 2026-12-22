@@ -1,0 +1,8 @@
+<resources>
+    <string name="quick_saver">Salvapantallas</string>
+    <string name="quick_access">Accesibilidad</string>
+    <string name="quick_bt">Bluetooth</string>
+    <string name="quick_timer">Temporizador</string>
+    <string name="quick_timer_off">Desactivado</string>
+    <string name="quick_timer_soon">La TV se apagará en 1 minuto</string>
+</resources>

@@ -9,6 +9,7 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
          runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
          FINE" rule does not apply here. -->
@@ -24,6 +25,7 @@
 
     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
          apps that declare a module card (docs/specs/card.md). -->
+    <permission android:name="${applicationId}.permission.CLOCK_WALLPAPERS" android:protectionLevel="signature" />
     <queries>
         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
         <intent>
@@ -38,6 +40,9 @@
         <intent>
             <action android:name="android.settings.MANAGE_APPLICATIONS_SETTINGS" />
         </intent>
+        <intent><action android:name="android.settings.ACCESSIBILITY_SETTINGS"/></intent>
+        <intent><action android:name="android.settings.BLUETOOTH_SETTINGS"/></intent>
+        <intent><action android:name="com.google.android.intent.action.CONNECT_INPUT"/></intent>
         <!-- The tile menu and the app library offer App info only where this resolves (SystemSettings.appInfo). -->
         <intent>
             <action android:name="android.settings.APPLICATION_DETAILS_SETTINGS" />
@@ -63,6 +68,8 @@
         <!-- China-market MIUI TV firmware: the Settings and Wi-Fi pills fall back to Xiaomi's settings app.
              Fire TV: the real settings menu lives in the stock launcher (see settings_fallback_components). -->
         <package android:name="com.xiaomi.mitv.settings" />
+        <!-- floating_clock: Launcher settings offers the switch while the add-on is installed. -->
+        <package android:name="io.github.shiruiliu.floatingclock" />
         <package android:name="com.tcl.settings" />
         <package android:name="com.amazon.tv.launcher" />
         <!-- Coocaa OS sources for the Inputs menu (coocaa_sources); see CoocaaSources. -->
@@ -108,6 +115,7 @@
 
         <activity
             android:name=".LauncherSettingsActivity"
+            android:theme="@style/Theme.TvHome.Settings"
             android:exported="false"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape" />
@@ -210,6 +218,9 @@
 
         <!-- tools/theme.sh writes the theme through this where the shell can't reach Android/data;
              see ThemeProvider. WRITE_SECURE_SETTINGS: the adb shell has it, ordinary apps don't. -->
+        <provider android:name=".ClockWallpaperProvider"
+            android:authorities="${applicationId}.clockwallpapers"
+            android:exported="true" android:permission="${applicationId}.permission.CLOCK_WALLPAPERS" />
         <provider
             android:name=".ThemeProvider"
             android:authorities="${applicationId}.theme"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Around a wallpaper: 12dp picture corners and 4dp of padding leave 16dp here. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="80" android:exitFadeDuration="180">
+    <item android:state_focused="true"><shape><solid android:color="#00000000" /><corners android:radius="16dp" /><stroke android:width="3dp" android:color="#FFF0FAFF" /></shape></item>
+    <item><shape><solid android:color="#00000000" /><corners android:radius="16dp" /></shape></item>
+</selector>

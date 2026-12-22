@@ -82,6 +82,11 @@ final class WallpaperRotation {
         return ORDER_SEQUENTIAL.equals(order) ? next(images, previous) : pick(images, previous, random);
     }
 
+    /** The minutes between pictures: those set in Launcher settings, or the theme's when none (or odd ones) are saved. */
+    static int minutes(int chosen, int theme) {
+        return chosen > 0 && chosen <= 1440 ? chosen : theme;
+    }
+
     static boolean due(long previous, long now, long interval) {
         // The minute tick is a Handler postDelayed, so it drifts by tens of milliseconds and often lands a few
         // hundred short of the interval. Compared exactly, that pass is skipped and the picture waits a whole

@@ -1,0 +1,8 @@
+<resources>
+    <string name="quick_strong">Buena</string>
+    <string name="quick_fair">Media</string>
+    <string name="quick_weak">Débil</string>
+    <string name="quick_disconnected">Sin conexión</string>
+    <string name="quick_wired">Ethernet</string>
+    <string name="quick_connected">Conectada</string>
+</resources>

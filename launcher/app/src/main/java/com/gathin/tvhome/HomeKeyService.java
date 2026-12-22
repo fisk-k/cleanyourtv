@@ -90,6 +90,8 @@ public class HomeKeyService extends AccessibilityService {
     private BroadcastReceiver standbyExit;
     /** disableSelf is how this service leaves for standby, not the user turning it off. */
     private boolean steppingOut;
+    /** The quick panel's sleep timer; null until it is first used. */
+    private SleepTimer sleepTimer;
     /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
     private static HomeKeyService running;
 
@@ -138,6 +140,7 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public void onDestroy() {
         if (running == this) running = null;
+        if (sleepTimer != null) sleepTimer.cancel();
         RemoteKeys.release(this);
         stopWaitingForUnlock();
         if (screenOnReceiver != null) unregisterReceiver(screenOnReceiver);
@@ -365,6 +368,21 @@ public class HomeKeyService extends AccessibilityService {
     static void openPowerMenu() {
         HomeKeyService service = running;
         if (service != null) service.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+    }
+
+    /** The sleep timer needs this helper bound and the lock-screen action of Android 9. */
+    static boolean canSleep() {
+        return running != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+    }
+
+    /** Minutes left on the sleep timer, or 0 when it is off. */
+    static int sleepMinutesLeft() {
+        return running == null || running.sleepTimer == null ? 0 : running.sleepTimer.left();
+    }
+
+    static void cycleSleepTimer() {
+        if (running.sleepTimer == null) running.sleepTimer = new SleepTimer(running);
+        running.sleepTimer.cycle();
     }
 
     static boolean powerOnRedirect(String liveTv, CharSequence pkg, long now, long armedUntil) {

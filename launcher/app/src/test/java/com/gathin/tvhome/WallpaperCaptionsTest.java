@@ -28,6 +28,15 @@ public class WallpaperCaptionsTest {
     }
 
     @Test
+    public void tileTitleLeavesOutTheCreditAndTheExtension() {
+        Map<String, String> names = WallpaperCaptions.parse(Arrays.asList("a.jpg\tAurora over Canada \u00B7 NASA", "b.jpg\tFiordo"));
+        assertEquals("Aurora over Canada", WallpaperCaptions.title("a.jpg", names));
+        assertEquals("Fiordo", WallpaperCaptions.title("b.jpg", names));
+        assertEquals("03-moon.lake", WallpaperCaptions.title("03-moon.lake.png", names));
+        assertEquals("plain", WallpaperCaptions.title("plain", names));
+    }
+
+    @Test
     public void cutsVeryLongNames() {
         StringBuilder longName = new StringBuilder();
         for (int i = 0; i < 30; i++) longName.append("word ");

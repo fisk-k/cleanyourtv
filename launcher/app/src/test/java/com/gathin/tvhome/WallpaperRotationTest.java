@@ -121,6 +121,15 @@ public class WallpaperRotationTest {
     }
 
     @Test
+    public void theIntervalSetOnTheTvWinsOverTheTheme() {
+        assertEquals(15, WallpaperRotation.minutes(0, 15));      // nothing set on the TV
+        assertEquals(60, WallpaperRotation.minutes(60, 15));
+        assertEquals(5, WallpaperRotation.minutes(5, 0));        // a theme without a rotation
+        assertEquals(15, WallpaperRotation.minutes(-3, 15));
+        assertEquals(15, WallpaperRotation.minutes(9999, 15));
+    }
+
+    @Test
     public void dueOnlyWithRotationOnAndTheIntervalPassed() {
         long minute = 60_000L;
         assertFalse(WallpaperRotation.due(0, 10 * minute, 0));             // rotation off

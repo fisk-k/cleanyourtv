@@ -12,7 +12,7 @@ So the claims are read out of their sources rather than copied in here:
   * the four API-26+ calls out of the launcher's own Java, each with the file that makes it, so a call
     that moves or goes away is reported instead of silently dropped from the note;
   * the `java.time` files whose use is what the desugaring covers;
-  * the extra name the launcher's `input_sources` route sends, out of MainActivity.openInput, because
+  * the extra name the launcher's `input_sources` route sends, out of InputMenu.open, because
     the note's point is that CVTE's app answers a different one;
   * the CVTE factory-menu route out of examples/super-general-cvte-t972/README.md, the board page that
     already documents it, so the two cannot drift apart;
@@ -179,9 +179,9 @@ class TheNotesClaimsAboutThisBoard(unittest.TestCase):
         self.assertNotRegex(self.page, r"am start[^\n]*(factory|hkcfac|factorymenu)")
 
     def test_the_inputs_extra_is_the_one_the_launcher_sends(self):
-        source = java_files()["MainActivity.java"]
+        source = java_files()["InputMenu.java"]
         self.assertIn('putExtra("input"', source,
-                      "MainActivity.openInput no longer sends the source number as the extra 'input', "
+                      "InputMenu.open no longer sends the source number as the extra 'input', "
                       "so the note's comparison with CVTE's extra is stale")
         self.assertEqual(missing(self.page, ["input_sources", "input_action",
                                              "MTK_EXTRA_INPUT_ID",

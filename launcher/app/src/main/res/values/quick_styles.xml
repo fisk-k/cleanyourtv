@@ -1,0 +1,42 @@
+<resources>
+    <string name="quick_myglass" translatable="false">MyGlass</string>
+    <style name="QuickTile">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item><item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical|start</item><item name="android:paddingStart">13dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:focusable">true</item><item name="android:clickable">true</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item><item name="android:background">@drawable/quick_tile</item>
+    </style>
+    <style name="QuickLabel">
+        <item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item><item name="android:fontFamily">@string/font_medium</item>
+        <item name="android:textColor">@color/quick_ink</item><item name="android:duplicateParentState">true</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:maxLines">1</item><item name="android:ellipsize">end</item>
+    </style>
+    <!-- The text sits on the left of a tile and its icon on the right, both centred in the tile's height. -->
+    <style name="QuickTileText">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item><item name="android:orientation">vertical</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+    <style name="QuickStatus" parent="QuickLabel">
+        <item name="android:textSize">12sp</item><item name="android:alpha">0.85</item>
+    </style>
+    <style name="QuickIcon">
+        <item name="android:layout_width">22dp</item><item name="android:layout_height">22dp</item>
+        <item name="android:layout_marginStart">4dp</item><item name="android:tint">@color/quick_ink</item>
+        <item name="android:duplicateParentState">true</item><item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="QuickLine">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">45dp</item>
+        <item name="android:background">@drawable/quick_row</item><item name="android:focusable">true</item>
+        <item name="android:clickable">true</item><item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:gravity">center_vertical|start</item><item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">12dp</item><item name="android:drawablePadding">14dp</item>
+        <item name="android:drawableEnd">@drawable/ic_quick_next</item><item name="android:drawableTint">@color/quick_ink</item>
+        <item name="android:textColor">@color/quick_ink</item><item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+    </style>
+</resources>

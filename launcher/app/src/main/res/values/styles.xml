@@ -4,6 +4,48 @@
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorBackground">@android:color/black</item>
         <item name="android:windowAnimationStyle">@null</item>
+        <item name="pillGlass">@drawable/pill_bg</item>
+        <item name="inkSoft">#B3FFFFFF</item>
+        <item name="inkFaint">#8CFFFFFF</item>
+        <item name="capsSpacing">0.22</item>
+        <item name="titleSpacing">-0.02</item>
+        <item name="headerCaps">true</item>
+        <item name="greetingSize">12sp</item>
+        <item name="dateSize">14sp</item>
+        <item name="dateSpacing">0.14</item>
+        <item name="dateInk">#A6FFFFFF</item>
+        <item name="panelGlass">@drawable/glass_panel</item>
+    </style>
+    <style name="Theme.TvHome.CoolGlass">
+        <item name="pillGlass">@drawable/pill_bg_cool</item>
+        <item name="inkSoft">#E6E3EEF7</item>
+        <item name="inkFaint">#E6E3EEF7</item>
+        <item name="capsSpacing">0</item>
+        <item name="titleSpacing">-0.035</item>
+        <item name="headerCaps">false</item>
+        <item name="greetingSize">17sp</item>
+        <item name="dateSize">17sp</item>
+        <item name="dateSpacing">0</item>
+        <item name="dateInk">#E6E3EEF7</item>
+        <item name="panelGlass">@drawable/glass_panel_cool</item>
+        <item name="android:colorAccent">#FF8FD0F5</item>
+        <item name="android:alertDialogTheme">@style/GlassDialog</item>
+    </style>
+
+    <!-- Pop-ups open in code (CoolHome.unfold); only the way out needs a window animation. -->
+    <style name="GlassPopup">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@anim/popup_out</item>
+    </style>
+    <style name="GlassDialogMotion">
+        <item name="android:windowEnterAnimation">@anim/popup_in</item>
+        <item name="android:windowExitAnimation">@anim/popup_out</item>
+    </style>
+    <style name="GlassDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@style/GlassDialogMotion</item>
+        <item name="android:windowBackground">@drawable/glass_panel_cool</item>
+        <item name="android:colorAccent">#FF8FD0F5</item>
+        <item name="android:colorControlActivated">#FF8FD0F5</item>
     </style>
 
     <!-- Frosted pill, tvOS style. -->
@@ -14,7 +56,7 @@
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">20dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:background">@drawable/pill_bg</item>
+        <item name="android:background">?attr/pillGlass</item>
         <item name="android:textColor">@drawable/pill_text</item>
         <item name="android:textSize">15sp</item>
         <item name="android:fontFamily">@string/font_medium</item>
@@ -35,22 +77,83 @@
         <item name="android:drawablePadding">0dp</item>
     </style>
 
-    <style name="SettingsRow">
+    <!-- Launcher settings: the launcher's own screen, always in the blue glass, and fading in and out. -->
+    <style name="Theme.TvHome.Settings" parent="Theme.TvHome.CoolGlass">
+        <item name="android:windowBackground">@color/settings_background</item>
+        <item name="android:windowAnimationStyle">@style/FadeActivity</item>
+    </style>
+    <style name="FadeActivity" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+        <item name="android:taskOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:taskOpenExitAnimation">@null</item>
+        <item name="android:taskCloseEnterAnimation">@null</item>
+        <item name="android:taskCloseExitAnimation">@android:anim/fade_out</item>
+    </style>
+    <color name="settings_background">#FF0F1A27</color>
+
+    <style name="SettingsBase">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_height">46dp</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">18dp</item>
-        <item name="android:paddingEnd">18dp</item>
-        <item name="android:background">@drawable/settings_choice_bg</item>
-        <item name="android:textColor">#FFFFFFFF</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+        <item name="android:textColor">@color/quick_ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
-    <style name="SettingsColumnChoice" parent="SettingsRow">
+    <!-- A row in a group: with a switch, or an arrow when it opens something. -->
+    <style name="SettingsRow" parent="SettingsBase">
+        <item name="android:background">@drawable/quick_row</item>
+        <item name="android:drawablePadding">14dp</item>
+        <item name="android:drawableEnd">@drawable/ic_quick_next</item>
+        <item name="android:drawableTint">@color/quick_ink</item>
+    </style>
+    <style name="Switch.SettingsRow" parent="SettingsBase">
+        <item name="android:background">@drawable/quick_row</item>
+        <item name="android:drawableEnd">@drawable/setting_switch</item>
+    </style>
+    <style name="SettingsNav" parent="SettingsBase">
+        <item name="android:background">@drawable/settings_nav_bg</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:drawablePadding">13dp</item>
+        <item name="android:drawableTint">@color/quick_ink</item>
+    </style>
+    <!-- What the values under it are. -->
+    <style name="SettingsCaption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">7dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+        <item name="android:textColor">#FFC6D8E6</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="SettingsGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/quick_group</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="SettingsChoices" parent="SettingsGroup">
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="SettingsColumnChoice" parent="SettingsBase">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:background">@drawable/settings_choice_bg</item>
         <item name="android:gravity">center</item>
     </style>
 </resources>

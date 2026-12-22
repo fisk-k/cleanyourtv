@@ -18,6 +18,10 @@
      language that names them itself (`values-zh-rCN`, `values-vi`, `values-ko`). Keep `lunar_stems` at ten
      items and `lunar_branches` at twelve: `Lunar.java` indexes both by position, so a short list crashes
      the launcher on a TV running that language and nothing anywhere else.
+   - `quick_labels.xml` and `quick_signal.xml`: the quick settings panel's tiles and its Wi-Fi state
+     (`values-es`).
+   - `settings_labels.xml`: the sections of Launcher settings and their wallpaper, Home and clock rows, and
+     the app library's two hints with `cool_glass` (`values-es`).
 3. Add the locale to `launcher/app/src/main/res/xml/locales_config.xml`, in the tag form: a language
    folder that is not registered there cannot be chosen for the launcher alone on Android 13+.
 4. Add the language to the Languages list in `docs/launcher.md`, in the name that list uses, and the same

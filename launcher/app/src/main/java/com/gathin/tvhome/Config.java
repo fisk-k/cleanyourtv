@@ -44,6 +44,25 @@ final class Config {
     static final String WALLPAPER_CHOICE_KEY = "wallpaper_choice";
     static final String DOCK_OPACITY_KEY = "dock_opacity";
     static final String CLOCK_FORMAT_KEY = "clock_format";
+    static final String ROTATION_MINUTES_KEY = "wallpaper_rotation_minutes";
+    static final String WALLPAPER_ORDER_KEY = "wallpaper_order";
+    static final String WALLPAPER_DIM_KEY = "wallpaper_dim";
+    static final String IDLE_CLOCK_KEY = "home_idle_clock_minutes";
+    /** What Launcher settings can set over the theme; pushing or following a theme clears them all. */
+    private static final String[] ON_TV_KEYS = {"columns", ROWS_BELOW_DOCK_KEY, "animations", "advanced_effects",
+            WALLPAPER_CHOICE_KEY, ROTATION_MINUTES_KEY, WALLPAPER_ORDER_KEY, WALLPAPER_DIM_KEY, "wallpaper_captions",
+            DOCK_OPACITY_KEY, CLOCK_FORMAT_KEY, "show_greeting", "show_stats", IDLE_CLOCK_KEY, "back_opens_clock",
+            "floating_clock", "clock_wallpaper"};
+
+    static boolean hasOnTvChoices(SharedPreferences choices) {
+        for (String key : ON_TV_KEYS) if (choices.contains(key)) return true;
+        return false;
+    }
+
+    static SharedPreferences.Editor clearOnTvChoices(SharedPreferences.Editor editor) {
+        for (String key : ON_TV_KEYS) editor.remove(key);
+        return editor;
+    }
     /**
      * Counts the changes made in Launcher settings. Home remembers the count it was built with and rebuilds on
      * resume when it differs, however the settings were left (see MainActivity#onResume).
@@ -136,6 +155,10 @@ final class Config {
     final boolean iconOnlyVpn;
     /** Back on the Home screen opens the clock screensaver instead of doing nothing (config.xml / theme back_opens_clock). */
     final boolean backOpensClock;
+    /** The clock screens open the Floating Clock add-on when it is installed (config.xml / theme floating_clock). */
+    final boolean floatingClock;
+    /** The top bar's text and pills and the glass dock take a blue tint instead of white (config.xml / theme cool_glass). */
+    final boolean coolGlass;
     /** The ambient glow takes a new app's colour in one frame instead of dipping and fading (config.xml / theme glow_snap). */
     final boolean glowSnap;
     /** App library as a round button in the top bar (config.xml library_button); needs app_library. */
@@ -292,7 +315,7 @@ final class Config {
                    boolean keyFilter, boolean dockGlass, String glowStyle, boolean wallpaperCaptions,
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
-                   int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap) {
+                   int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean floatingClock, boolean coolGlass, boolean glowSnap) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -343,6 +366,8 @@ final class Config {
         this.iconOnlyInputs = iconOnlyInputs;
         this.iconOnlyVpn = iconOnlyVpn;
         this.backOpensClock = backOpensClock;
+        this.floatingClock = floatingClock;
+        this.coolGlass = coolGlass;
         this.glowSnap = glowSnap;
         this.libraryButton = libraryButton;
         this.showLibraryPill = showLibraryPill;
@@ -474,6 +499,8 @@ final class Config {
         boolean iconOnlyInputs = res.getBoolean(R.bool.icon_only_inputs);
         boolean iconOnlyVpn = res.getBoolean(R.bool.icon_only_vpn);
         boolean backOpensClock = res.getBoolean(R.bool.back_opens_clock);
+        boolean floatingClock = res.getBoolean(R.bool.floating_clock);
+        boolean coolGlass = res.getBoolean(R.bool.cool_glass);
         boolean glowSnap = res.getBoolean(R.bool.glow_snap);
         boolean libraryButton = res.getBoolean(R.bool.library_button);
         boolean showLibraryPill = res.getBoolean(R.bool.show_library_pill);
@@ -588,6 +615,8 @@ final class Config {
             iconOnlyInputs = bool(json, "icon_only_inputs", iconOnlyInputs);
             iconOnlyVpn = bool(json, "icon_only_vpn", iconOnlyVpn);
             backOpensClock = bool(json, "back_opens_clock", backOpensClock);
+            floatingClock = bool(json, "floating_clock", floatingClock);
+            coolGlass = bool(json, "cool_glass", coolGlass);
             glowSnap = bool(json, "glow_snap", glowSnap);
             libraryButton = bool(json, "library_button", libraryButton);
             showLibraryPill = bool(json, "show_library_pill", showLibraryPill);
@@ -666,23 +695,36 @@ final class Config {
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
+        wallpaperCaptions = choices.getBoolean("wallpaper_captions", wallpaperCaptions);
+        showGreeting = choices.getBoolean("show_greeting", showGreeting);
+        showStats = choices.getBoolean("show_stats", showStats);
+        idleClockMinutes = choices.getInt(IDLE_CLOCK_KEY, idleClockMinutes);
+        backOpensClock = choices.getBoolean("back_opens_clock", backOpensClock);
+        floatingClock = choices.getBoolean("floating_clock", floatingClock);
+        clockWallpaper = choices.getBoolean("clock_wallpaper", clockWallpaper);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
         boolean wallpaperEnabled = json == null || bool(json, "wallpaper", true);
         if (!wallpaperEnabled) wallpaper = null;
         int rotationMinutes = json == null ? 0 : integer(json, "wallpaper_rotation_minutes", 0, 0, 1440);
+        // A rotation set on the TV also counts for a theme that has none or keeps its wallpaper off.
+        boolean rotateOnTv = choices.contains(ROTATION_MINUTES_KEY);
+        rotationMinutes = WallpaperRotation.minutes(choices.getInt(ROTATION_MINUTES_KEY, 0), rotationMinutes);
         int wallpaperDim = json == null ? 0 : integer(json, "wallpaper_dim", 0, 0, 90);
+        wallpaperDim = Math.max(0, Math.min(90, choices.getInt(WALLPAPER_DIM_KEY, wallpaperDim)));
         int dockOpacity = json == null ? 100 : integer(json, "dock_opacity", 100, 30, 100);
         dockOpacity = chosenDockOpacity(choices.getInt(DOCK_OPACITY_KEY, -1), dockOpacity);
         clockFormat = choices.getString(CLOCK_FORMAT_KEY, clockFormat);
         String wallpaperOrder = json == null ? WallpaperRotation.ORDER_SHUFFLE
                 : string(json, "wallpaper_order", WallpaperRotation.ORDER_SHUFFLE);
+        wallpaperOrder = choices.getString(WALLPAPER_ORDER_KEY, wallpaperOrder);
         // An unknown order must not silently change how an existing collection rotates.
         if (!WallpaperRotation.validOrder(wallpaperOrder)) wallpaperOrder = WallpaperRotation.ORDER_SHUFFLE;
         List<File> wallpapers = new ArrayList<>();
-        if (rotationMinutes > 0 && dir != null && wallpaperEnabled) {
+        if (rotationMinutes > 0 && dir != null && (wallpaperEnabled || rotateOnTv)) {
             wallpapers.addAll(WallpaperRotation.images(new File(dir, "wallpapers")));
+            if (!wallpapers.isEmpty()) wallpaperEnabled = true;
         }
         if (wallpapers.isEmpty() && wallpaper != null) wallpapers.add(wallpaper);
         // An on-TV wallpaper pick overrides the theme: a filename from the wallpapers/
@@ -715,7 +757,7 @@ final class Config {
                 consumeVolumeKeys, powerOnHome, homeLongPressHome, wifiStatusWarnings, topBarApps, showGreeting, headerWhite, clockWallpaper,
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
-                Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap);
+                Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, floatingClock, coolGlass, glowSnap);
     }
 
     /**
@@ -757,14 +799,10 @@ final class Config {
             // Existing preferences survive an app upgrade, unless the first launch follows an
             // explicit theme push or reset by the updated tools.
             SharedPreferences.Editor editor = choices.edit();
-            if (!"absent".equals(token)) editor.remove("columns").remove("animations")
-                    .remove("advanced_effects").remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY)
-                    .remove(DOCK_OPACITY_KEY).remove(CLOCK_FORMAT_KEY);
+            if (!"absent".equals(token)) clearOnTvChoices(editor);
             editor.putString(THEME_SIGNATURE_KEY, signature).commit();
         } else if (!seen.equals(signature)) {
-            choices.edit().remove("columns").remove("animations").remove("advanced_effects")
-                    .remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY).remove(DOCK_OPACITY_KEY)
-                    .remove(CLOCK_FORMAT_KEY).putString(THEME_SIGNATURE_KEY, signature).commit();
+            clearOnTvChoices(choices.edit()).putString(THEME_SIGNATURE_KEY, signature).commit();
         }
     }
 

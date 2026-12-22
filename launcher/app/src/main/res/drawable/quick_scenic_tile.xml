@@ -1,0 +1,8 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="80" android:exitFadeDuration="180">
+    <item android:state_focused="true"><layer-list>
+        <item android:drawable="@drawable/quick_landscape"/>
+        <item><shape><solid android:color="#00000000"/><stroke android:width="3dp" android:color="#EEF4FF"/><corners android:radius="16.5dp"/></shape></item>
+    </layer-list></item>
+    <item android:drawable="@drawable/quick_landscape"/>
+</selector>

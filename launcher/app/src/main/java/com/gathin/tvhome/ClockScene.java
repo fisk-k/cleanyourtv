@@ -14,7 +14,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import java.io.File;
 import java.time.LocalDateTime;
@@ -120,6 +122,14 @@ final class ClockScene {
             cfg = Config.load(ctx);
         } catch (RuntimeException e) {
             return;
+        }
+        if (cfg.coolGlass) {
+            // The date as Home writes it with cool_glass.
+            TextView date = (TextView) ((ViewGroup) content).getChildAt(1);
+            date.setAllCaps(false);
+            date.setLetterSpacing(0f);
+            date.setTextSize(22);
+            date.setTextColor(0xCCE3EEF7);
         }
         if (!cfg.clockWallpaper) {
             // clock_glow false: plain black behind the clock (OLED); the clock itself still moves every minute.

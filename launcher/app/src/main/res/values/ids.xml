@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A tile's icon with its mark, in the app library. -->
+    <item name="art" type="id" />
+    <!-- Keys for the springs a view keeps (Fluid). -->
+    <item name="spring_x" type="id" />
+    <item name="spring_y" type="id" />
+    <item name="spring_turn" type="id" />
+    <item name="spring_scale_x" type="id" />
+    <item name="spring_scale_y" type="id" />
+</resources>

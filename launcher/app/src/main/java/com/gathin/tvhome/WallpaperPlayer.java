@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -15,6 +16,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.dynamicanimation.animation.DynamicAnimation;
 
 import java.io.File;
 import java.time.LocalDate;
@@ -33,6 +36,16 @@ import java.util.concurrent.Executors;
 final class WallpaperPlayer {
     private final FrameLayout root;
     private final ImageView image;
+    /**
+     * cool_glass: the picture is a little larger than the screen and drifts behind what moves in front of it, and the
+     * next picture fades in over it. {@code stage} holds both; null leaves the picture still and the change a cut.
+     */
+    private final FrameLayout stage;
+    private ImageView incoming;
+    /** The picture under {@code incoming}, released once the fade is over. */
+    private Bitmap outgoing;
+    private static final float OVERSIZE = 1.08f;
+    private final Drawable shade;
     private final int backgroundColor;
     private final List<File> files;
     private final long interval;
@@ -62,12 +75,15 @@ final class WallpaperPlayer {
     private LocalDate sunDay;
     private int[] sun;
 
-    WallpaperPlayer(Context context, FrameLayout root, Config config) {
+    /** @param shade painted into each picture, over the whole of it; null for none. */
+    WallpaperPlayer(Context context, FrameLayout root, Config config, Drawable shade) {
         this.root = root;
+        this.shade = shade;
         backgroundColor = config.backgroundColor;
         files = new ArrayList<>(config.wallpapers);
         interval = config.wallpaperRotationMinutes * 60_000L;
-        bitmapConfig = config.wallpaperTrueColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
+        // The shade's long gradients would show as steps in 16 bits.
+        bitmapConfig = config.wallpaperTrueColor || shade != null ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         // The dim is painted into the picture (decode), so no full-screen shade layer is drawn on every frame.
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
         order = config.wallpaperOrder;
@@ -83,8 +99,10 @@ final class WallpaperPlayer {
                     .remove("image").remove("changed").apply();
         }
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-        width = metrics.widthPixels;
-        height = metrics.heightPixels;
+        boolean alive = config.coolGlass && config.advancedEffects && !config.reducedMotion;
+        width = Math.round(metrics.widthPixels * (alive ? OVERSIZE : 1f));
+        height = Math.round(metrics.heightPixels * (alive ? OVERSIZE : 1f));
+        stage = alive ? new FrameLayout(context) : null;
         image = new ImageView(context);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -92,8 +110,19 @@ final class WallpaperPlayer {
                 ? WallpaperCaptions.read(files.get(0).getParentFile()) : Collections.emptyMap();
         caption = names.isEmpty() ? null : makeCaption(context, root);
         if (config.wallpaperEnabled && !files.isEmpty()) {
-            root.addView(image, 0, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            FrameLayout.LayoutParams full = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            if (stage == null) {
+                root.addView(image, 0, full);
+            } else {
+                incoming = new ImageView(context);
+                incoming.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                incoming.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                incoming.setVisibility(View.GONE);
+                stage.addView(image, full);
+                stage.addView(incoming, new FrameLayout.LayoutParams(full));
+                root.addView(stage, 0, new FrameLayout.LayoutParams(width, height, Gravity.CENTER));
+            }
             showFirst();
         }
     }
@@ -111,7 +140,7 @@ final class WallpaperPlayer {
         while (first != null) {
             Bitmap bitmap = decode(first);
             if (bitmap != null) {
-                show(bitmap);
+                show(bitmap, false);
                 // The picture covers the whole screen: the root's plain colour under it is overdraw.
                 root.setBackground(null);
                 displayed = first.getName();
@@ -135,11 +164,38 @@ final class WallpaperPlayer {
 
     void stop() {
         active = false;
+        endFade();
+    }
+
+    /** Whether the picture on screen carries the shade; not when none could be read and the plain colour stands in. */
+    boolean shaded() {
+        return shade != null && current != null;
+    }
+
+    /** The grid is {@code pixels} down from the dock: the picture follows it up, a tenth as far. */
+    void scrolled(float pixels) {
+        if (stage != null) stage.setTranslationY(-Math.min(height * (OVERSIZE - 1f) / 2.2f, pixels * 0.1f));
+    }
+
+    /** Focus is {@code side} of the way from the middle column (-1 to 1): the picture gives way to the other side. */
+    void lean(float side) {
+        if (stage != null) Fluid.spring(stage, R.id.spring_x, DynamicAnimation.TRANSLATION_X, 70f, 1f)
+                .animateToFinalPosition(-side * width * (OVERSIZE - 1f) / 4f);
+    }
+
+    /** Home has just come back: the picture settles into place behind it. */
+    void arrive() {
+        if (stage == null) return;
+        android.view.ViewPropertyAnimator in = Fluid.of(stage, 1100, Fluid.ARRIVE);
+        stage.setScaleX(1.09f);
+        stage.setScaleY(1.09f);
+        in.scaleX(1f).scaleY(1f).start();
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
     void releaseForMemoryPressure() {
         if (current == null) return;
+        endFade();
         image.setImageDrawable(null);
         // The renderer may still have a queued frame that references this hardware bitmap. Drop our references and
         // let Android reclaim its native buffer after rendering releases it instead of recycling it mid-frame.
@@ -192,7 +248,7 @@ final class WallpaperPlayer {
                     update();
                     return;
                 }
-                show(bitmap);
+                show(bitmap, !displayed.isEmpty());
                 displayed = next.getName();
                 showCaption(true);
                 if (!displayed.equals(previous) || changed == 0) {
@@ -252,6 +308,13 @@ final class WallpaperPlayer {
         }).start();
     }
 
+    /** Launcher settings: the rotation of {@code collection} goes on from {@code picture}, for a whole interval. */
+    static void continueFrom(Context context, List<File> collection, File picture) {
+        context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE).edit()
+                .putString("collection", collectionKey(collection)).putString("image", picture.getName())
+                .putLong("changed", System.currentTimeMillis()).apply();
+    }
+
     /** Names plus sizes: enough to notice a different collection without hashing every image. */
     private static String collectionKey(List<File> images) {
         StringBuilder key = new StringBuilder();
@@ -260,13 +323,35 @@ final class WallpaperPlayer {
     }
 
     /** Puts a picture on screen and releases the previous one after a frame has drawn the new one. */
-    private void show(Bitmap bitmap) {
+    private void show(Bitmap bitmap, boolean fade) {
+        endFade();
         Bitmap old = current;
         current = bitmap;
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
+        if (fade && stage != null && old != null && old != bitmap) {
+            outgoing = old;
+            android.view.ViewPropertyAnimator in = Fluid.of(incoming, 1500, new android.view.animation.AccelerateDecelerateInterpolator());
+            incoming.setImageBitmap(bitmap);
+            incoming.setAlpha(0f);
+            incoming.setVisibility(View.VISIBLE);
+            in.alpha(1f).withEndAction(this::endFade).start();
+            return;
+        }
         image.setImageBitmap(bitmap);
         if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+    }
+
+    /** The new picture takes the old one's place, whether its fade is over or cut short. */
+    private void endFade() {
+        if (outgoing == null) return;
+        Bitmap old = outgoing;
+        outgoing = null;
+        incoming.animate().cancel();
+        image.setImageBitmap(current);
+        incoming.setVisibility(View.GONE);
+        incoming.setImageDrawable(null);
+        image.postDelayed(old::recycle, 500);
     }
 
     private Bitmap decode(File file) {
@@ -287,10 +372,14 @@ final class WallpaperPlayer {
                 options.inTargetDensity = scale[1];
             }
             options.inPreferredConfig = bitmapConfig;
-            options.inMutable = dimColor != 0;
+            options.inMutable = dimColor != 0 || shade != null;
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
             if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
+            if (shade != null) {
+                shade.setBounds(0, 0, decoded.getWidth(), decoded.getHeight());
+                shade.draw(new Canvas(decoded));
+            }
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.
             Bitmap gpu = decoded.copy(Bitmap.Config.HARDWARE, false);

@@ -1,0 +1,5 @@
+<resources>
+    <string name="quick_saver">Protector de pantalla</string>
+    <string name="quick_access">Accesibilidad</string>
+    <string name="quick_bt">Bluetooth</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="quick_strong">Strong</string>
+    <string name="quick_fair">Fair</string>
+    <string name="quick_weak">Weak</string>
+    <string name="quick_disconnected">Offline</string>
+    <string name="quick_wired">Ethernet</string>
+    <string name="quick_connected">Connected</string>
+</resources>

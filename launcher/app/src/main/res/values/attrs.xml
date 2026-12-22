@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What cool_glass changes on Home: Theme.TvHome holds the plain look, Theme.TvHome.CoolGlass the tinted one. -->
+<resources>
+    <attr name="pillGlass" format="reference" />
+    <attr name="inkSoft" format="color" />
+    <attr name="inkFaint" format="color" />
+    <attr name="capsSpacing" format="float" />
+    <attr name="titleSpacing" format="float" />
+    <!-- The header's greeting and date: tracked capitals, or plain sentences a size larger. -->
+    <attr name="headerCaps" format="boolean" />
+    <attr name="greetingSize" format="dimension" />
+    <attr name="dateSize" format="dimension" />
+    <attr name="dateSpacing" format="float" />
+    <attr name="dateInk" format="color" />
+    <!-- The surface behind menus and prompts. -->
+    <attr name="panelGlass" format="reference" />
+</resources>

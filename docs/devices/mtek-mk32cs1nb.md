@@ -71,7 +71,7 @@ lists ports whose rows do nothing. It switches when the intent names
 
 The launcher's own vendor route - `input_sources` in [`themes/README.md`](../../themes/README.md) -
 sends the configured `input_action` with the source number as an int extra named `input`
-(`MainActivity.openInput`), which is not what this app answers, so that route needs the fork's change
+(`InputMenu.open`), which is not what this app answers, so that route needs the fork's change
 on this set. With it, the Inputs menu lists HDMI 1 to 3 as `HW4` to `HW6`, and all three switch with a
 device plugged in.
 

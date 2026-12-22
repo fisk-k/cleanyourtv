@@ -1,0 +1,20 @@
+<resources>
+    <string name="wallpaper_rotation">Automatic rotation</string>
+    <string name="wallpaper_shuffle">Random order</string>
+    <string name="wallpaper_names">Picture names</string>
+    <string name="wallpaper_dim_label">Darken wallpaper</string>
+    <string name="home_greeting">Greeting</string>
+    <string name="home_stats">Memory and storage</string>
+    <string name="clock_idle">Show the clock when Home is idle for</string>
+    <string name="clock_back">Back opens the clock</string>
+    <string name="clock_floating">Floating clock</string>
+    <string name="clock_pictures">Clock pictures</string>
+    <string name="setting_hours" translatable="false">%d h</string>
+    <string name="setting_percent" translatable="false">%d%%</string>
+    <string name="library_hint_show">OK adds it to Home. Hold OK to open it and for more options.</string>
+    <string name="library_hint_hide">OK takes it off Home. Hold OK to open it and for more options.</string>
+    <string name="animations_label">Animations</string>
+    <string name="settings_look">Home</string>
+    <string name="settings_system">General</string>
+    <string name="clock_format_label">Time format</string>
+</resources>

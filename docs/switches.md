@@ -35,6 +35,8 @@ rule sit on its wanted list until a screenshot arrives.
 | `settings_key_panel` | <img src="quick-settings-panel.jpg" width="320" alt="settings_key_panel on a TV"> |
 | `home_idle_clock_minutes` | <img src="clock-screensaver.png" width="320" alt="home_idle_clock_minutes on a TV"> |
 | `back_opens_clock` | <img src="switches/back_opens_clock.jpg" width="320" alt="back_opens_clock on a TV"> |
+| `floating_clock` | <img src="../addons/floating-clock-standby/screenshot.jpg" width="320" alt="floating_clock on a TV"> |
+| `cool_glass` | <img src="../themes/myglass/screenshot.jpg" width="320" alt="cool_glass on a TV: the dock and the round buttons in blue-tinted glass"> |
 | `gamepad_passthrough` | <img src="switches/gamepad_passthrough.jpg" width="320" alt="gamepad_passthrough on a TV"> |
 | `consume_volume_keys` | <img src="switches/consume_volume_keys.jpg" width="320" alt="consume_volume_keys on a TV"> |
 | `wifi_status_warnings` | <img src="switches/wifi_status_warnings.jpg" width="320" alt="wifi_status_warnings on a TV"> |

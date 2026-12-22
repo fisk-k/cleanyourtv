@@ -1,0 +1,18 @@
+<resources>
+    <string name="wallpaper_rotation">Rotación automática</string>
+    <string name="wallpaper_shuffle">Orden aleatorio</string>
+    <string name="wallpaper_names">Nombre del fondo</string>
+    <string name="wallpaper_dim_label">Oscurecer el fondo</string>
+    <string name="home_greeting">Saludo</string>
+    <string name="home_stats">Memoria y almacenamiento</string>
+    <string name="clock_idle">Mostrar el reloj si Inicio está inactivo</string>
+    <string name="clock_back">Atrás abre el reloj</string>
+    <string name="clock_floating">Reloj flotante</string>
+    <string name="clock_pictures">Fondos en el reloj</string>
+    <string name="library_hint_show">OK la añade a Inicio. Mantén OK para abrirla y ver más opciones.</string>
+    <string name="library_hint_hide">OK la quita de Inicio. Mantén OK para abrirla y ver más opciones.</string>
+    <string name="animations_label">Animaciones</string>
+    <string name="settings_look">Inicio</string>
+    <string name="settings_system">General</string>
+    <string name="clock_format_label">Formato de hora</string>
+</resources>

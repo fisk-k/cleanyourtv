@@ -48,17 +48,36 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 - **Restart…** while `HomeKeyService` runs, which opens the system power menu (a launcher may not
   restart the TV itself).
 
-The launcher's own page has these rows, top to bottom:
+The launcher's own page lists its sections on the left, over the wallpaper that is on Home. Right (or OK) goes
+into the open section, Left comes back to its name.
 
-- **Reorder apps**, only with `launcher_settings_button`, the same as the menu's.
+**Wallpaper**, only with a theme that brings pictures:
+
+- Thumbnails of the theme's collection (and its `wallpaper.jpg`), then **None**; the focused one's name is above
+  them. OK puts a picture on Home. With the rotation on it goes on from there; with it off, the picture stays.
+- **Automatic rotation** off, or every 5, 15 or 30 minutes, or 1, 3 or 24 hours. **Random order** and
+  **Picture names** (`wallpaper_captions`) on or off.
+- **Darken wallpaper** 0%, 15%, 30%, 45% or 60%.
+
+**Home**:
+
 - **Apps per row** 4, 5, 6 or 7; **Rows below dock** 0 to 3, how many rows of tiles stay visible under the
   dock band; **Dock band opacity** 100%, 70%, 50% or 30%. The last two only do anything while the dock is
-  its own row (`dock_row`, on by default).
-- **Clock**: **System** follows the TV's 12- or 24-hour setting; **12-hour** or **24-hour** sets the launcher's
+  its own row (`dock_row`, on by default), and the opacity is left out with `cinematic_home` or `dock_glass`,
+  whose band it does not reach.
+- **Greeting** and **Memory and storage** (`show_stats`) on or off.
+- **Reorder apps**, only with `launcher_settings_button`, the same as the menu's.
+
+**Clock**:
+
+- **Time format**: **System** follows the TV's 12- or 24-hour setting; **12-hour** or **24-hour** sets the launcher's
   clocks (Home and the clock screensaver) to that, whatever the TV uses (`clock_format` in a theme).
-- **Wallpaper**: one picture from the theme's collection (or its `wallpaper.jpg`), **None**, or **Theme
-  default**. A pick holds that picture and stops the rotation until you choose Theme default, press
-  Follow theme, or push the theme again.
+- **Show the clock when Home is idle for** 2, 4, 10 or 30 minutes, or Off.
+- **Back opens the clock**, **Floating clock** (only with that add-on installed) and **Clock pictures**
+  (`clock_wallpaper`) on or off.
+
+**General**:
+
 - **Animations** on or off, and **Advanced effects** (tile lift, icon zoom and smooth ambient-colour
   transitions; they may use more memory) once animations are on.
 - **Open on start**, only with `open_on_start_choice`: Off, or an app that opens instead of Home the first

@@ -1,6 +1,8 @@
 package com.gathin.tvhome;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -17,6 +19,28 @@ public class ClockActivity extends Activity {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale
     }
 
+
+    private static Intent floatingClock() {
+        String pkg = "io.github.shiruiliu.floatingclock";
+        return new Intent().setClassName(pkg, pkg + ".FloatingClockActivity");
+    }
+
+    /** True when the Floating Clock add-on is installed. */
+    static boolean hasFloatingClock(Activity from) {
+        return from.getPackageManager().resolveActivity(floatingClock(), 0) != null;
+    }
+
+    static void open(Activity from, boolean floatingClock) {
+        if (floatingClock) {
+            try {
+                from.startActivity(floatingClock().addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY));
+                return;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // The add-on is optional. Home can always show its built-in clock.
+            }
+        }
+        from.startActivity(new Intent(from, ClockActivity.class));
+    }
 
     private ClockScene scene;
 

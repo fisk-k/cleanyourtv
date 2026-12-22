@@ -5,11 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/glass_panel"
+    android:background="?attr/panelGlass"
     android:padding="6dp"
     android:elevation="12dp">
 
     <TextView
+        android:id="@+id/cardsTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="12dp"

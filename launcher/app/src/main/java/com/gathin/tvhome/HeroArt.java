@@ -38,12 +38,13 @@ final class HeroArt {
         half.recycle();
 
         int[] px = new int[W * H];
+        int[] scratch = new int[px.length];
         small.getPixels(px, 0, W, 0, 0, W, H);
         saturate(px);
         // Three box passes approximate a gaussian, so the stretched image shows no seams between pixels.
         for (int pass = 0; pass < 3; pass++) {
-            px = boxBlur(px, W, H, 2, true);
-            px = boxBlur(px, W, H, 2, false);
+            boxBlur(px, scratch, H, W, 1, W);
+            boxBlur(scratch, px, W, H, W, 1);
         }
         Bitmap out = small.isMutable() ? small : small.copy(Bitmap.Config.ARGB_8888, true);
         if (out != small) small.recycle();
@@ -65,23 +66,25 @@ final class HeroArt {
         return v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
     }
 
-    /** One box blur pass along rows (horizontal) or columns, edges clamped. */
-    private static int[] boxBlur(int[] src, int w, int h, int radius, boolean horizontal) {
-        int[] dst = new int[src.length];
-        int lines = horizontal ? h : w, length = horizontal ? w : h, span = 2 * radius + 1;
+    /** Five-pixel box along each row or column. Slide the sum by one pixel and repeat the edge at either end. */
+    private static void boxBlur(int[] src, int[] dst, int lines, int length, int stride, int lineStep) {
         for (int line = 0; line < lines; line++) {
-            for (int i = 0; i < length; i++) {
-                int r = 0, g = 0, b = 0;
-                for (int k = -radius; k <= radius; k++) {
-                    int j = Math.max(0, Math.min(length - 1, i + k));
-                    int p = horizontal ? src[line * w + j] : src[j * w + line];
-                    r += Color.red(p);
-                    g += Color.green(p);
-                    b += Color.blue(p);
-                }
-                dst[horizontal ? line * w + i : i * w + line] = Color.rgb(r / span, g / span, b / span);
+            int base = line * lineStep;
+            int first = src[base];
+            int second = src[base + stride];
+            int third = src[base + 2 * stride];
+            int r = 3 * Color.red(first) + Color.red(second) + Color.red(third);
+            int g = 3 * Color.green(first) + Color.green(second) + Color.green(third);
+            int b = 3 * Color.blue(first) + Color.blue(second) + Color.blue(third);
+            dst[base] = Color.rgb(r / 5, g / 5, b / 5);
+            for (int i = 1; i < length; i++) {
+                int leaving = src[base + Math.max(0, i - 3) * stride];
+                int entering = src[base + Math.min(length - 1, i + 2) * stride];
+                r += Color.red(entering) - Color.red(leaving);
+                g += Color.green(entering) - Color.green(leaving);
+                b += Color.blue(entering) - Color.blue(leaving);
+                dst[base + i * stride] = Color.rgb(r / 5, g / 5, b / 5);
             }
         }
-        return dst;
     }
 }

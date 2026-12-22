@@ -29,6 +29,7 @@ public class GlassView extends View {
     /** glass_style rim or halo: no sheen and no fill, only the crisp rim (and, for halo, a lighter outer glow). */
     private boolean flat;
     private boolean halo;
+    private boolean clear;
 
     public GlassView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -46,6 +47,11 @@ public class GlassView extends View {
 
     /** Tints the rim and the outer glow; 0 restores the plain white glass. */
     void setAccent(int argb) {
+        if (tint != null) tint.cancel();   // or a blend still under way would paint its own colour over this one
+        paintAccent(argb);
+    }
+
+    private void paintAccent(int argb) {
         if (argb == 0) {
             glowRgb = 0xFFFFFF;
             glowAlpha = 0x30;
@@ -61,11 +67,34 @@ public class GlassView extends View {
         invalidate();
     }
 
+    private android.animation.ValueAnimator tint;
+
+    /** {@link #setAccent}, through the colours in between. */
+    void blendAccent(int argb) {
+        if (tint != null) tint.cancel();
+        if (argb == 0 || getAlpha() == 0f) {
+            setAccent(argb);
+            return;
+        }
+        tint = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), 0xFF000000 | glowRgb, 0xFF000000 | argb);
+        tint.setDuration(260);
+        tint.addUpdateListener(a -> paintAccent((int) a.getAnimatedValue()));
+        tint.start();
+    }
+
     /** One of Config's GLASS_* styles. */
     void setStyle(String style) {
         flat = Config.GLASS_RIM.equals(style) || Config.GLASS_HALO.equals(style);
         halo = Config.GLASS_HALO.equals(style);
         rim.setStrokeWidth((flat ? 2f : 1.5f) * density);
+        invalidate();
+    }
+
+    /** cool_glass: hardly any sheen, so the focused app keeps its own colours and is not the palest tile of all. */
+    void setClear() {
+        clear = true;
+        rim.setStrokeWidth(2f * density);
+        if (getHeight() > 0) shade(getHeight());
         invalidate();
     }
 
@@ -77,8 +106,12 @@ public class GlassView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        fill.setShader(new LinearGradient(0, 0, 0, h, 0x3DFFFFFF, 0x12FFFFFF, Shader.TileMode.CLAMP));
-        specular.setShader(new LinearGradient(0, 0, 0, h * 0.45f, 0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        shade(h);
+    }
+
+    private void shade(int h) {
+        fill.setShader(new LinearGradient(0, 0, 0, h, clear ? 0x0AFFFFFF : 0x3DFFFFFF, clear ? 0 : 0x12FFFFFF, Shader.TileMode.CLAMP));
+        specular.setShader(new LinearGradient(0, 0, 0, h * 0.45f, clear ? 0x1FFFFFFF : 0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
     }
 
     @Override

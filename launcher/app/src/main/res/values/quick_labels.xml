@@ -1,0 +1,9 @@
+<resources>
+    <string name="quick_saver">Screensaver</string>
+    <string name="quick_access">Accessibility</string>
+    <string name="quick_bt">Bluetooth</string>
+    <string name="quick_timer">Sleep timer</string>
+    <string name="quick_timer_off">Off</string>
+    <string name="quick_timer_soon">The TV turns off in 1 minute</string>
+    <string name="quick_timer_minutes" translatable="false">%d min</string>
+</resources>

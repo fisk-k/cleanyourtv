@@ -1,28 +1,84 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Quick settings opened by the remote's Settings button: the Inputs dropdown's glass panel, placed
-     under the Settings pill so it lines up on Home and sits top right over any app. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/scrim"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <LinearLayout
-        android:id="@+id/panel"
-        android:layout_width="wrap_content"
-        android:minWidth="220dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="105dp"
-        android:layout_marginEnd="56dp"
-        android:orientation="vertical"
-        android:background="@drawable/glass_panel"
-        android:padding="6dp"
-        android:elevation="12dp">
-
-        <LinearLayout
-            android:id="@+id/rows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/scrim"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#65070C16">
+    <ScrollView android:id="@+id/panel" android:layout_width="348dp" android:layout_height="match_parent"
+        android:layout_gravity="end" android:layout_margin="12dp" android:background="@drawable/quick_surface"
+        android:fillViewport="true" android:scrollbars="none" android:clipToOutline="true" android:focusable="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:clipChildren="false" android:clipToPadding="false" android:orientation="vertical" android:padding="18dp" android:clickable="true" android:focusable="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="72dp" android:clipChildren="false"
+                android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:paddingStart="5dp" android:paddingEnd="4dp">
+                    <TextClock android:id="@+id/quickDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="15sp" android:fontFamily="@string/font_regular" android:textColor="#B5CCE0"/>
+                    <TextClock android:id="@+id/quickTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="40sp" android:fontFamily="@string/font_light" android:textColor="#F4F6FA"/>
+                </LinearLayout>
+                <ImageButton android:id="@+id/quickGear" android:layout_width="42dp" android:layout_height="42dp"
+                    android:background="@drawable/quick_tile" android:src="@drawable/ic_settings"
+                    android:padding="10dp" android:scaleType="fitCenter" android:tint="@color/quick_ink"
+                    android:defaultFocusHighlightEnabled="false" android:contentDescription="@string/tv_settings"/>
+            </LinearLayout>
+        <LinearLayout android:id="@+id/quickMain" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:clipChildren="false" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:clipChildren="false" android:layout_marginBottom="8dp">
+            <LinearLayout android:id="@+id/quickSaver" style="@style/QuickTile" android:contentDescription="@string/quick_saver" android:background="@drawable/quick_scenic_tile">
+                <TextView style="@style/QuickLabel" android:text="@string/quick_saver" android:layout_width="0dp" android:layout_weight="1" android:textColor="#FFFFFF"/>
+            </LinearLayout>
+            <Space android:layout_width="8dp" android:layout_height="1dp"/>
+            <LinearLayout android:id="@+id/quickWifi" style="@style/QuickTile" android:contentDescription="@string/wifi">
+                <LinearLayout style="@style/QuickTileText">
+                    <TextView style="@style/QuickLabel" android:text="@string/wifi"/>
+                    <TextView android:id="@+id/quickWifiStatus" style="@style/QuickStatus"/>
+                </LinearLayout>
+                <ImageView android:id="@+id/quickWifiIcon" style="@style/QuickIcon" android:src="@drawable/ic_wifi"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:clipChildren="false" android:layout_marginBottom="8dp">
+            <LinearLayout android:id="@+id/quickInputs" style="@style/QuickTile" android:contentDescription="@string/inputs">
+                <TextView style="@style/QuickLabel" android:text="@string/inputs" android:layout_width="0dp" android:layout_weight="1"/>
+                <ImageView style="@style/QuickIcon" android:src="@drawable/ic_input"/>
+            </LinearLayout>
+            <Space android:layout_width="8dp" android:layout_height="1dp"/>
+            <LinearLayout android:id="@+id/quickTimer" style="@style/QuickTile" android:contentDescription="@string/quick_timer">
+                <LinearLayout style="@style/QuickTileText">
+                    <TextView style="@style/QuickLabel" android:text="@string/quick_timer"/>
+                    <TextView android:id="@+id/quickTimerStatus" style="@style/QuickStatus"/>
+                </LinearLayout>
+                <ImageView style="@style/QuickIcon" android:src="@drawable/ic_quick_timer"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:clipChildren="false" android:layout_marginBottom="8dp">
+            <LinearLayout android:id="@+id/quickAccess" style="@style/QuickTile" android:contentDescription="@string/quick_access">
+                <TextView style="@style/QuickLabel" android:text="@string/quick_access" android:layout_width="0dp" android:layout_weight="1"/>
+                <ImageView style="@style/QuickIcon" android:src="@drawable/ic_quick_access"/>
+            </LinearLayout>
+            <Space android:layout_width="8dp" android:layout_height="1dp"/>
+            <LinearLayout android:id="@+id/quickBt" style="@style/QuickTile" android:contentDescription="@string/quick_bt">
+                <TextView style="@style/QuickLabel" android:text="@string/quick_bt" android:layout_width="0dp" android:layout_weight="1"/>
+                <ImageView style="@style/QuickIcon" android:src="@drawable/ic_quick_bt"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="5dp"
+            android:paddingEnd="5dp" android:layout_marginTop="8dp" android:layout_marginBottom="7dp"
+            android:text="@string/quick_myglass" android:textSize="15sp" android:textColor="#B9D9DE" android:fontFamily="@string/font_medium"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:clipChildren="false" android:clipToPadding="false" android:padding="4dp" android:background="@drawable/quick_group">
+            <TextView android:id="@+id/quickDisplay" style="@style/QuickLine" android:drawableStart="@drawable/ic_picture" android:text="@string/quick_picture"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="48dp" android:layout_marginEnd="12dp" android:background="#254E6078" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/quickApps" style="@style/QuickLine" android:drawableStart="@drawable/ic_apps" android:text="@string/quick_apps"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="48dp" android:layout_marginEnd="12dp" android:background="#254E6078" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/quickHome" style="@style/QuickLine" android:drawableStart="@drawable/ic_home_settings_pill" android:text="@string/launcher_settings"/>
+        </LinearLayout>
+        </LinearLayout>
+        <!-- Inputs: takes the place of quickMain, so the list opens in this same panel. -->
+        <LinearLayout android:id="@+id/quickInputsPage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:clipChildren="false" android:clipToPadding="false" android:visibility="gone">
+            <TextView android:id="@+id/quickInputsBack" style="@style/QuickLine" android:drawableStart="@drawable/ic_quick_back" android:drawableEnd="@null"
+                android:text="@string/inputs" android:textSize="18sp" android:layout_marginBottom="8dp"/>
+            <LinearLayout android:id="@+id/quickInputsList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:clipChildren="false" android:clipToPadding="false" android:padding="4dp" android:background="@drawable/quick_group"/>
+        </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 </FrameLayout>

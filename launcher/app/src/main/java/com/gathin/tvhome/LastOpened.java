@@ -29,7 +29,7 @@ final class LastOpened {
 
     /**
      * "5 minutes ago" within the hour, then the day and the time: "today, 11:40 am", "yesterday, 9:40 pm",
-     * "3 days ago, 9:40 pm", "Oct 12, 9:40 pm". The parts are Android's own wording in the TV's language.
+     * "3 days ago", "Oct 12": the time stops mattering after yesterday. The parts are Android's own wording in the TV's language.
      */
     static String describe(Context ctx, long when) {
         long now = System.currentTimeMillis();
@@ -38,11 +38,15 @@ final class LastOpened {
         if (now - when < DateUtils.HOUR_IN_MILLIS) {
             return DateUtils.getRelativeTimeSpanString(when, now, DateUtils.MINUTE_IN_MILLIS).toString();
         }
+        if (now - when >= DateUtils.WEEK_IN_MILLIS) {
+            return DateUtils.formatDateTime(ctx, when, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH);
+        }
         String day = DateUtils.getRelativeTimeSpanString(when, now, DateUtils.DAY_IN_MILLIS).toString();
         // It follows "Last opened" mid-sentence: "yesterday", not "Yesterday". Month names keep their capital.
         if (Locale.getDefault().getLanguage().equals("en") && (day.startsWith("Yesterday") || day.startsWith("Today"))) {
             day = Character.toLowerCase(day.charAt(0)) + day.substring(1);
         }
+        if (now - when >= 2 * DateUtils.DAY_IN_MILLIS) return day;
         return day + ", " + DateUtils.formatDateTime(ctx, when, DateUtils.FORMAT_SHOW_TIME);
     }
 

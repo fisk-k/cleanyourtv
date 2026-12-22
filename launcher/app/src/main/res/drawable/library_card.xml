@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cool_glass: an app in the library; the focused one is filled like the quick panel's tiles. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape><solid android:color="#FFF0FAFF" /><corners android:radius="14dp" /></shape></item>
+    <item><shape><solid android:color="#00000000" /><corners android:radius="14dp" /></shape></item>
+</selector>

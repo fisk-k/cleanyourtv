@@ -34,6 +34,14 @@ final class WallpaperCaptions {
         return names;
     }
 
+    /** A short name for a tile: the caption without its " \u00B7 credit", or the file name without its extension. */
+    static String title(String file, Map<String, String> names) {
+        String name = names.get(file);
+        if (name == null) return file.contains(".") ? file.substring(0, file.lastIndexOf('.')) : file;
+        int credit = name.indexOf(" \u00B7 ");
+        return credit > 0 ? name.substring(0, credit) : name;
+    }
+
     /** The names in {@code folder}/captions.txt, or none when the file is missing or unreadable. */
     static Map<String, String> read(File folder) {
         File file = folder == null ? null : new File(folder, FILE_NAME);

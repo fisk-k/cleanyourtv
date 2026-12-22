@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cool_glass: the tiles come up into place, one after another. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@anim/arrive"
+    android:duration="720">
+    <alpha android:fromAlpha="0.0" android:toAlpha="1.0" android:duration="420" />
+    <translate android:fromYDelta="46%" android:toYDelta="0%" />
+    <scale
+        android:fromXScale="0.88" android:toXScale="1.0"
+        android:fromYScale="0.88" android:toYScale="1.0"
+        android:pivotX="50%" android:pivotY="50%" />
+</set>

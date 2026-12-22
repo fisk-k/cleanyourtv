@@ -296,6 +296,13 @@
          through it. false (the default) keeps the solid near-black band, or the cinematic shelf's dark glass. Can
          also be set with "dock_glass": true in a theme's config.json. -->
     <bool name="dock_glass">false</bool>
+    <!-- Blue-tinted glass: the top bar's pills and secondary text, and the dock with dock_glass, take a cool blue tint
+         instead of plain white. It also arranges Home its own way: a header of plain sentences lined up with the
+         tiles, a grid that rests on whole rows, menus with icons and the app library in rows.
+         Menus, panels and dialogs are liquid glass over one blurred copy of the screen behind them, made as they
+         open; with advanced_effects as well, highlights, names and pages move from place to place.
+         Off by default; a theme can set "cool_glass": true. -->
+    <bool name="cool_glass">false</bool>
     <!-- Draw the dock band and its edge. false leaves the tiles floating on the wallpaper (config.xml dock_band). -->
     <bool name="dock_band">true</bool>
     <!-- Every app in one row: the dock apps first, the rest after them, and the row scrolls sideways when focus
@@ -518,6 +525,10 @@
          home_idle_clock_minutes). Back keeps working as usual inside apps and Settings; only Home's own Back
          press changes. Off by default (Back does nothing on Home); a theme can set "back_opens_clock": true. -->
     <bool name="back_opens_clock">false</bool>
+    <!-- Home's clock screens (home_idle_clock_minutes, back_opens_clock and the quick panel's Screensaver) open the
+         Floating Clock add-on (Floating Clock) when it is installed, and the built-in clock when it is
+         not. Off by default; a theme can set "floating_clock": true. -->
+    <bool name="floating_clock">false</bool>
     <!-- The clock screensaver (Home idle clock and the system screensaver) over Home's wallpaper instead of black with
          a coloured glow. The clock still moves every minute. Can also be set with "clock_wallpaper" in a theme. -->
     <bool name="clock_wallpaper">false</bool>
