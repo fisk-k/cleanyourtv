@@ -74,7 +74,7 @@ As focus moves along the dock:
 
 | Going down and back up | Below the dock |
 |---|---|
-| <img src="docs/myglass/rows.gif" width="400" alt="Focus going down from the dock: the clock, the greeting and the memory line fade out, and come back on the way up"> | <img src="docs/myglass/rows.jpg" width="400" alt="Home over Saturn with focus on Disney+: only apps on the screen, no clock and no header"> |
+| <img src="docs/myglass/rows.gif" width="370" alt="Focus going down from the dock: the clock, the greeting and the memory line fade out, and come back on the way up"> | <img src="docs/myglass/rows.jpg" width="370" alt="Home over Saturn with focus on Disney+: only apps on the screen, no clock and no header"> |
 
 Below the dock the clock, the greeting, the date, the memory line and the gear fade out. The rows rest whole at the top
 of the screen, so no tile is left cut in half there, and the wallpaper follows them up by a tenth of the distance.
@@ -86,7 +86,7 @@ right after Down goes back to the dock.
 
 | Hold OK on an app | The menu in detail |
 |---|---|
-| <img src="docs/myglass/menu.gif" width="400" alt="The menu of the Crunchyroll tile unfolding, with a highlight that flows down its rows"> | <img src="docs/myglass/menu.jpg" width="400" alt="The menu of the Crunchyroll tile: Replace with another app, Move, Remove from Home, App info"> |
+| <img src="docs/myglass/menu.gif" width="370" alt="The menu of the Crunchyroll tile unfolding, with a highlight that flows down its rows"> | <img src="docs/myglass/menu.jpg" width="370" alt="The menu of the Crunchyroll tile: Replace with another app, Move, Remove from Home, App info"> |
 
 In the dock the menu offers **Replace with another app**, **Move**, **Remove from Home** and **App info**. On the rows
 below, **Add to dock** takes the place of the first. The entries come from CleanYourTV; here each has an icon, and the
@@ -94,13 +94,13 @@ menu unfolds out of the side it hangs from.
 
 | Moving Disney+ | The hint while you edit |
 |---|---|
-| <img src="docs/myglass/move.gif" width="400" alt="Disney+ carried along its row while Downloader and Netflix slide out of its way"> | <img src="docs/myglass/move.jpg" width="400" alt="Edit mode: a glass hint at the top right reads OK picks up an app, arrows move it, Back places it. Back again to finish"> |
+| <img src="docs/myglass/move.gif" width="370" alt="Disney+ carried along its row while Downloader and Netflix slide out of its way"> | <img src="docs/myglass/move.jpg" width="370" alt="Edit mode: a glass hint at the top right reads OK picks up an app, arrows move it, Back places it. Back again to finish"> |
 
 ## Quick settings panel
 
 | The panel | The TV's inputs inside it |
 |---|---|
-| <img src="docs/myglass/panel.gif" width="400" alt="The panel sliding in from the right, focus moving over its buttons, and the panel leaving"> | <img src="docs/myglass/inputs.gif" width="400" alt="The Inputs button turning the panel into a list with HDMI 1, HDMI 2 and Composite, and back"> |
+| <img src="docs/myglass/panel.gif" width="370" alt="The panel sliding in from the right, focus moving over its buttons, and the panel leaving"> | <img src="docs/myglass/inputs.gif" width="370" alt="The Inputs button turning the panel into a list with HDMI 1, HDMI 2 and Composite, and back"> |
 
 The gear on Home opens it. So do the remote buttons in `settings_key_keycodes`, over any app, while the launcher's key
 helper is on.
@@ -121,7 +121,7 @@ helper is on.
 
 | Moving through it | In detail |
 |---|---|
-| <img src="docs/myglass/library.gif" width="400" alt="The app library opening over Home, with a highlight that flows between apps"> | <img src="docs/myglass/library.jpg" width="400" alt="The app library: 13 apps in rows of six, with a tick on those that are on Home"> |
+| <img src="docs/myglass/library.gif" width="370" alt="The app library opening over Home, with a highlight that flows between apps"> | <img src="docs/myglass/library.jpg" width="370" alt="The app library: 13 apps in rows of six, with a tick on those that are on Home"> |
 
 The **App library** button under the rows lists every app the TV can open, six to a row, with their number at the top
 right. A tick marks the ones on Home. OK adds an app to Home or takes it off, and the line under the title says which of
@@ -133,11 +133,11 @@ the two it will be. Holding OK offers **Open**, **Add to Home** or **Remove from
 
 | Wallpaper | Home |
 |---|---|
-| <img src="docs/myglass/settings.jpg" width="400" alt="Wallpaper page: thumbnails, automatic rotation, random order, picture names and darkening"> | <img src="docs/myglass/settings-home.jpg" width="400" alt="Home page: apps per row, rows below the dock, greeting, memory and storage"> |
+| <img src="docs/myglass/settings.jpg" width="370" alt="Wallpaper page: thumbnails, automatic rotation, random order, picture names and darkening"> | <img src="docs/myglass/settings-home.jpg" width="370" alt="Home page: apps per row, rows below the dock, greeting, memory and storage"> |
 
 | Clock | General |
 |---|---|
-| <img src="docs/myglass/settings-clock.jpg" width="400" alt="Clock page: time format, idle time, Back opens the clock, floating clock and clock pictures"> | <img src="docs/myglass/settings-general.jpg" width="400" alt="General page: animations, advanced effects, default home, TV system settings and Follow theme"> |
+| <img src="docs/myglass/settings-clock.jpg" width="370" alt="Clock page: time format, idle time, Back opens the clock, floating clock and clock pictures"> | <img src="docs/myglass/settings-general.jpg" width="370" alt="General page: animations, advanced effects, default home, TV system settings and Follow theme"> |
 
 | Page | Option | Values |
 |---|---|---|
@@ -179,7 +179,7 @@ licences are in [themes/myglass/CREDITS.md](themes/myglass/CREDITS.md).
 
 | Running | In detail |
 |---|---|
-| <img src="docs/myglass/clock.gif" width="400" alt="The floating clock over Saturn: the digits bob and tilt slowly while the last digit of the seconds streams upwards"> | <img src="docs/myglass/clock.jpg" width="400" alt="The floating clock over Saturn at 5:18 PM"> |
+| <img src="docs/myglass/clock.gif" width="370" alt="The floating clock over Saturn: the digits bob and tilt slowly while the last digit of the seconds streams upwards"> | <img src="docs/myglass/clock.jpg" width="370" alt="The floating clock over Saturn at 5:18 PM"> |
 
 The clock over the pictures is an add-on of its own, [addons/floating-clock-standby](addons/floating-clock-standby/);
 without it Home shows its built-in clock. With this theme it opens when Home has been idle for 4 minutes, with Back on
