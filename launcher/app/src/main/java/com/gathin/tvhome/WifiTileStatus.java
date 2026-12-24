@@ -46,6 +46,7 @@ final class WifiTileStatus extends BroadcastReceiver {
     }
 
     @Override public void onReceive(Context ignored, Intent intent) {
+        if (isInitialStickyBroadcast()) return;   // the state as it was when start() looked
         update();
     }
 

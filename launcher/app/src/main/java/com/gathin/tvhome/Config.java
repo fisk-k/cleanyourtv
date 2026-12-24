@@ -484,7 +484,37 @@ final class Config {
         return primary.isDirectory() ? primary : fallback.get();
     }
 
+    /** What was last read in this process, and the theme and the choices on the TV it was read from. */
+    private static final class Read {
+        final Config config;
+        final String stamp;
+
+        Read(Config config, String stamp) {
+            this.config = config;
+            this.stamp = stamp;
+        }
+    }
+
+    private static volatile Read last;
+
+    /**
+     * The configuration as last read, or read now if the theme or a choice made on the TV has changed since. For what opens
+     * over Home and should not wait for the whole of it: reading it takes a slow TV two or three frames. Pictures added or
+     * deleted since then are not looked for.
+     */
+    static Config current(Context ctx) {
+        Read read = last;
+        return read != null && read.stamp.equals(stamp(ctx)) ? read.config : load(ctx);
+    }
+
+    private static String stamp(Context ctx) {
+        File dir = dir(ctx);
+        return themeSignature(dir, dir == null ? null : new File(dir, FILE_NAME)) + "#"
+                + ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE).getLong(SETTINGS_REVISION_KEY, 0);
+    }
+
     static Config load(Context ctx) {
+        String stamp = stamp(ctx);   // before reading, so a change made meanwhile is read next time
         Resources res = ctx.getResources();
         List<String> dock = new ArrayList<>(Arrays.asList(res.getStringArray(R.array.dock_apps)));
         boolean fillDock = res.getBoolean(R.bool.fill_dock);
@@ -785,7 +815,7 @@ final class Config {
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
-        return new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
+        Config config = new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
                 packageMap(appBanners), panelService, panelAction, panelExtra, coocaaSources, inputAction, inputSources, inputUriScheme, Math.max(1, columns),
                 Math.max(0, rowsBelow), animations, advancedEffects, shamsi, greetingName, moduleCards, reducedMotion, bootToLiveTv,
                 openOnStartChoice, dockTitle, dockRow, topMenu, launcherSettingsButton, reorderButton, showNetworkPill, showInputsPill,
@@ -801,6 +831,8 @@ final class Config {
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, floatingClock, coolGlass, glowSnap,
                 settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel);
+        last = new Read(config, stamp);
+        return config;
     }
 
     /**
@@ -834,9 +866,8 @@ final class Config {
     }
 
     private static void syncThemeChoices(SharedPreferences choices, File dir, File config) {
-        File revision = dir == null ? null : new File(dir, THEME_REVISION_NAME);
-        String token = revisionToken(revision);
-        String signature = fileStamp(config) + ":" + token;
+        String token = revisionToken(dir);
+        String signature = themeSignature(dir, config);
         String seen = choices.getString(THEME_SIGNATURE_KEY, null);
         if (seen == null) {
             // Existing preferences survive an app upgrade, unless the first launch follows an
@@ -854,11 +885,16 @@ final class Config {
         return chosen >= 30 && chosen <= 100 ? chosen : theme;
     }
 
+    private static String themeSignature(File dir, File config) {
+        return fileStamp(config) + ":" + revisionToken(dir);
+    }
+
     private static String fileStamp(File file) {
         return file != null && file.isFile() ? file.length() + "@" + file.lastModified() : "absent";
     }
 
-    private static String revisionToken(File file) {
+    private static String revisionToken(File dir) {
+        File file = dir == null ? null : new File(dir, THEME_REVISION_NAME);
         if (file == null || !file.isFile() || file.length() > 64) return "absent";
         try (InputStream in = new FileInputStream(file)) {
             byte[] bytes = new byte[(int) file.length()];

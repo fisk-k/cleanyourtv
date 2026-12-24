@@ -25,6 +25,7 @@ import androidx.dynamicanimation.animation.DynamicAnimation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * The panel the remote's Settings button opens when {@code settings_key_panel} is on (HomeKeyService):
@@ -36,7 +37,6 @@ public final class QuickSettingsActivity extends Activity {
     private static final int REQUEST_ACCESSORIES = 1;
     private static final String WAITING_FOR_ACCESSORIES = "waitingForAccessories";
     private boolean waitingForAccessories;
-    private Intent bluetoothTarget;
     private WifiTileStatus wifiStatus;
     private boolean fades;
 
@@ -59,7 +59,7 @@ public final class QuickSettingsActivity extends Activity {
         // Home is behind when it was on screen; over another app there is nothing to read, and the glass keeps its tint.
         LiquidGlass.on(panel, 25 * getResources().getDisplayMetrics().density).behind(Frost.home(), true);
         findViewById(R.id.scrim).setOnClickListener(v -> leave());
-        Config cfg = Config.load(this);
+        Config cfg = Config.current(this);
         TextClock date = findViewById(R.id.quickDate);
         String pattern = DateFormat.getBestDateTimePattern(getResources().getConfiguration().getLocales().get(0), "EEE MMM d");
         date.setFormat12Hour(pattern);
@@ -67,8 +67,8 @@ public final class QuickSettingsActivity extends Activity {
         ClockFormat.apply(findViewById(R.id.quickTime), cfg.clockFormat);
 
         wifiStatus = new WifiTileStatus(this, findViewById(R.id.quickWifi), cfg.wifiStatusColor);
-        bind(R.id.quickGear, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
-        bind(R.id.quickWifi, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
+        bind(R.id.quickGear, () -> SystemSettings.intent(this, Settings.ACTION_SETTINGS));
+        bind(R.id.quickWifi, () -> SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
         InputMenu inputs = new InputMenu(this, cfg);
         findViewById(R.id.quickInputs).setOnClickListener(v -> showInputs(inputs));
         findViewById(R.id.quickInputsBack).setOnClickListener(v -> closeInputs());
@@ -81,16 +81,11 @@ public final class QuickSettingsActivity extends Activity {
             }
         });
         showSleepTimer();
-        bind(R.id.quickAccess, SystemSettings.intent(this, Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        String bluetooth = Settings.ACTION_BLUETOOTH_SETTINGS;
-        if (new Intent(bluetooth).resolveActivity(getPackageManager()) == null) {
-            bluetooth = "com.google.android.intent.action.CONNECT_INPUT";
-        }
-        bluetoothTarget = SystemSettings.intent(this, bluetooth);
+        bind(R.id.quickAccess, () -> SystemSettings.intent(this, Settings.ACTION_ACCESSIBILITY_SETTINGS));
         findViewById(R.id.quickBt).setOnClickListener(v -> openBluetooth());
-        bind(R.id.quickDisplay, SystemSettings.displayIntent(this));
-        bind(R.id.quickApps, SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
-        bind(R.id.quickHome, new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
+        bind(R.id.quickDisplay, () -> SystemSettings.displayIntent(this));
+        bind(R.id.quickApps, () -> SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
+        bind(R.id.quickHome, () -> new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
         View saver = findViewById(R.id.quickSaver);
         float corner = 18f * getResources().getDisplayMetrics().density;
         // The landscape is stretched to the tile, so the tile rounds it and not the picture itself.
@@ -256,8 +251,17 @@ public final class QuickSettingsActivity extends Activity {
         super.onStop();
     }
 
+    private Intent bluetoothTarget() {
+        String bluetooth = Settings.ACTION_BLUETOOTH_SETTINGS;
+        if (new Intent(bluetooth).resolveActivity(getPackageManager()) == null) {
+            bluetooth = "com.google.android.intent.action.CONNECT_INPUT";
+        }
+        return SystemSettings.intent(this, bluetooth);
+    }
+
     private void openBluetooth() {
-        ResolveInfo handler = getPackageManager().resolveActivity(bluetoothTarget, PackageManager.MATCH_DEFAULT_ONLY);
+        Intent target = bluetoothTarget();
+        ResolveInfo handler = getPackageManager().resolveActivity(target, PackageManager.MATCH_DEFAULT_ONLY);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && handler != null
                 && Manifest.permission.BLUETOOTH_CONNECT.equals(handler.activityInfo.permission)
                 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
@@ -266,7 +270,7 @@ public final class QuickSettingsActivity extends Activity {
             requestPermissions(new String[] {Manifest.permission.BLUETOOTH_CONNECT}, REQUEST_ACCESSORIES);
             return;
         }
-        launch(bluetoothTarget);
+        launch(target);
     }
 
     @Override
@@ -281,7 +285,7 @@ public final class QuickSettingsActivity extends Activity {
         if (request != REQUEST_ACCESSORIES) return;
         waitingForAccessories = false;
         launch(results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED
-                ? bluetoothTarget : SystemSettings.intent(this, Settings.ACTION_SETTINGS));
+                ? bluetoothTarget() : SystemSettings.intent(this, Settings.ACTION_SETTINGS));
     }
 
     /** Settings pressed again while the panel is up. */
@@ -301,8 +305,9 @@ public final class QuickSettingsActivity extends Activity {
         overridePendingTransition(0, 0);
     }
 
-    private void bind(int id, Intent target) {
-        findViewById(id).setOnClickListener(v -> launch(target));
+    /** The screen is looked up when its button is pressed: asking the system for all of them would hold up the panel. */
+    private void bind(int id, Supplier<Intent> target) {
+        findViewById(id).setOnClickListener(v -> launch(target.get()));
     }
 
     private void launch(Intent target) {

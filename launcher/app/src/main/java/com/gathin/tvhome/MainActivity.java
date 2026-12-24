@@ -94,9 +94,15 @@ import java.util.Set;
  * tvOS style home: black, a pinned dock row, an app grid, and one glass highlight that springs between tiles.
  */
 public class MainActivity extends Activity implements AppAdapter.TileListener {
+    /** What was read for the language, for onCreate to use; null when that language changes what there is to read. */
+    private Config early;
+
     @Override
     protected void attachBaseContext(android.content.Context base) {
-        super.attachBaseContext(LauncherLocale.wrap(base));   // locale
+        Config config = Config.load(base);
+        Context wrapped = LauncherLocale.wrap(base, config);   // locale
+        if (wrapped == base) early = config;
+        super.attachBaseContext(wrapped);
     }
 
 
@@ -474,7 +480,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
-        Config cfg = Config.load(this);
+        Config cfg = early != null ? early : Config.load(this);
+        early = null;
         if (cfg.coolGlass) setTheme(R.style.Theme_TvHome_CoolGlass);   // before the layout reads its attributes
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
