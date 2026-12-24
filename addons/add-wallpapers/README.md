@@ -8,8 +8,8 @@ the TV as they arrive. OK keeps them, and they join the launcher's wallpapers an
 
 ## On the phone
 
-- There is nothing to install: it is a page, and any current browser should do. So far it has been tried in Chromium, at
-  the size of a phone and of a computer. A computer opens it with the address on the TV, under the steps.
+- There is nothing to install: it is a page, and any current browser should do. It has been tried from a phone and from
+  Chromium on a computer. A computer opens it with the address on the TV, under the steps.
 - **Fill** covers the screen and a slider chooses which part is seen; **Whole** keeps an upright photo entire, over its
   own colours blurred. A name is optional.
 - The browser scales each photo to the size of the TV's screen before it leaves, so a 12-megapixel photo arrives as a

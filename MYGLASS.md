@@ -244,7 +244,7 @@ over the pictures needs `floating_clock`; both are off by default. All the other
 
 Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.260716.013, at 1280x720. Measured frame
 by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
-that sends photos has been tried in Chromium, at the size of a phone and of a computer.
+that sends photos has been tried from a phone and from Chromium on a computer.
 
 The launcher's 337 unit tests pass and lint reports no errors. The APK is about 650 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
