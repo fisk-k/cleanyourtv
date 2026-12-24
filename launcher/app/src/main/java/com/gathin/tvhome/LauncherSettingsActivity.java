@@ -3,11 +3,15 @@ package com.gathin.tvhome;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
@@ -17,14 +21,16 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.recyclerview.widget.RecyclerView;
-
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
@@ -38,6 +44,12 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     static final String EXTRA_REORDER = "com.gathin.tvhome.extra.REORDER_FROM_SETTINGS";
+    /**
+     * Asks another app for pictures, so this one needs no network: docs/launcher.md, "Adding wallpapers". It gets the
+     * size a picture fills on Home as the int extras width and height, and answers with their content addresses.
+     */
+    private static final String ADD_PICTURES = "com.gathin.tvhome.action.ADD_PICTURES";
+    private static final int ADD_REQUEST = 1;
     private static final int[] DOCK_OPACITIES = {100, 70, 50, 30};
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private static final int[] ROTATION_MINUTES = {0, 5, 15, 30, 60, 180, 1440};
@@ -55,12 +67,18 @@ public final class LauncherSettingsActivity extends Activity {
     private final List<Runnable> rows = new ArrayList<>();
     private boolean mirrored;
     private WallpaperStrip strip;
-    /** The theme's wallpapers/ folder, which is what a rotation goes through. */
+    /** The theme's pictures and the added ones, which is what a rotation goes through. */
     private List<File> collection = Collections.emptyList();
-    /** The collection, or the theme's single wallpaper.jpg before it. */
+    /** The collection, with the theme's single wallpaper.jpg before it. */
     private final List<File> pictures = new ArrayList<>();
     private final List<String> pictureNames = new ArrayList<>();
+    private boolean named;
     private TextView wallpaperChoice;
+    private TextView addWallpapers;
+    private TextView deleteWallpapers;
+    private boolean canAdd;
+    /** The screen that adds pictures is over this one, or on its way. */
+    private boolean aside;
     /** The sections on the left and, in the same order, their pages. */
     private TextView[] sections;
     private View[] pages;
@@ -181,7 +199,7 @@ public final class LauncherSettingsActivity extends Activity {
         sections = views(R.id.navWallpaper, R.id.navHome, R.id.navClock, R.id.navGeneral);
         pages = new View[] {findViewById(R.id.pageWallpaper), findViewById(R.id.pageHome), findViewById(R.id.pageClock),
                 findViewById(R.id.pageGeneral)};
-        if (pictures.isEmpty()) {
+        if (pictures.isEmpty() && !canAdd) {
             sections[0].setVisibility(View.GONE);
             open = Math.max(1, open);
         }
@@ -194,7 +212,7 @@ public final class LauncherSettingsActivity extends Activity {
             });
             sections[i].setOnClickListener(v -> enterSection());
         }
-        if (!pictures.isEmpty()) strip.showSelected();
+        strip.showSelected();
         section = -1;
         showSection(open);
         sections[open].requestFocus();
@@ -246,6 +264,7 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void showSection(int index) {
         if (index == section) return;
+        stopMarking();
         int way = index > section ? 1 : -1;
         section = index;
         for (int i = 0; i < pages.length; i++) {
@@ -284,14 +303,25 @@ public final class LauncherSettingsActivity extends Activity {
         if (event.getAction() != KeyEvent.ACTION_DOWN || focus == null || sections == null) return super.dispatchKeyEvent(event);
         int direction = direction(event.getKeyCode());
         if (direction == 0) return super.dispatchKeyEvent(event);
-        boolean inNames = focus.getParent() == sections[0].getParent();
+        View actions = findViewById(R.id.wallpaperActions);
+        if (focus.getParent() == actions) {
+            moveFromAction(focus, direction);
+            return true;
+        }
         View next = focus.focusSearch(direction);
+        if (focus.getParent() == findViewById(R.id.wallpaperStrip)) {
+            // The buttons are over one end of the row: Up reaches them from any picture, and the ends of the row don't.
+            if (direction == View.FOCUS_UP) {
+                (strip.marking() || addWallpapers.getVisibility() != View.VISIBLE ? deleteWallpapers : addWallpapers).requestFocus();
+                return true;
+            }
+            if (next != null && next.getParent() == actions) return true;
+        }
+        boolean inNames = focus.getParent() == sections[0].getParent();
         boolean toNames = next != null && next.getParent() == sections[0].getParent();
         if (inNames && !toNames) {
             // Up and Down stop at the ends of the list; only the arrow towards the page goes there.
-            if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
-                if ((direction == View.FOCUS_RIGHT) == (sections[0].getRight() < ((View) pages[0].getParent().getParent()).getLeft())) enterSection();
-            }
+            if ((direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) && towardsPage(direction)) enterSection();
             return true;
         }
         if (!inNames && toNames) {
@@ -309,6 +339,21 @@ public final class LauncherSettingsActivity extends Activity {
             if (current != null) return current.requestFocus(direction);
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    /** From a button over the pictures: to the other one, back to the picture focus came from, or to the names. */
+    private void moveFromAction(View from, int direction) {
+        View other = from == addWallpapers ? deleteWallpapers : addWallpapers;
+        if (direction == View.FOCUS_DOWN) strip.focusAgain();
+        if (direction != View.FOCUS_LEFT && direction != View.FOCUS_RIGHT) return;
+        boolean toOther = (other.getLeft() > from.getLeft()) == (direction == View.FOCUS_RIGHT);
+        if (toOther && other.getVisibility() == View.VISIBLE) other.requestFocus();
+        else if (!towardsPage(direction)) sections[section].requestFocus();
+    }
+
+    /** Whether an arrow points from the names to the page, which a right-to-left language has on their left. */
+    private boolean towardsPage(int direction) {
+        return (direction == View.FOCUS_RIGHT) == (sections[0].getRight() < ((View) pages[0].getParent().getParent()).getLeft());
     }
 
     private static int direction(int key) {
@@ -336,37 +381,52 @@ public final class LauncherSettingsActivity extends Activity {
     // ---- wallpaper ----------------------------------------------------------------------------------
 
     private void setUpWallpapers() {
-        File dir = Config.dir(this);
-        File folder = dir == null ? null : new File(dir, "wallpapers");
-        collection = WallpaperRotation.images(folder);
-        // A theme with a single wallpaper.jpg offers that picture too (Config maps the choice back to it).
-        File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
-        if (single != null && single.isFile()) pictures.add(single);
-        pictures.addAll(collection);
-        Map<String, String> captions = WallpaperCaptions.read(folder);
-        for (File picture : pictures) pictureNames.add(WallpaperCaptions.title(picture.getName(), captions));
-        pictureNames.add(getString(R.string.wallpaper_none));
-
+        canAdd = new Intent(ADD_PICTURES).resolveActivity(getPackageManager()) != null;
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
-        RecyclerView list = findViewById(R.id.wallpaperStrip);
-        if (pictures.isEmpty()) {
-            return;   // and setUpSections leaves the whole section out
-        }
-        strip = new WallpaperStrip(list, pictures, pictureNames, this::pick, this::namePicture);
+        addWallpapers = findViewById(R.id.addWallpapers);
+        deleteWallpapers = findViewById(R.id.deleteWallpapers);
+        readPictures();
+        strip = new WallpaperStrip(findViewById(R.id.wallpaperStrip), pictures, pictureNames, fades, new WallpaperStrip.Listener() {
+            @Override
+            public void onPick(int position) {
+                if (strip.marking()) mark(position);
+                else pick(position);
+            }
+
+            @Override
+            public void onHold(int position) {
+                startMarking();
+                mark(position);
+            }
+
+            @Override
+            public void onFocus(int position) {
+                namePicture(position);
+            }
+        });
         rows.add(() -> {
             int shown = shownPicture();
             strip.select(shown);
-            namePicture(strip.focused());
+            showActions();
             showBackdrop(shown >= 0 && shown < pictures.size() ? pictures.get(shown) : null);
         });
+        for (TextView button : new TextView[] {addWallpapers, deleteWallpapers}) {
+            button.setOnFocusChangeListener((v, focused) -> nameFocused());
+        }
+        addWallpapers.setOnClickListener(v -> {
+            if (strip.marking()) leaveMarking();
+            else addPictures();
+        });
+        deleteWallpapers.setOnClickListener(v -> {
+            if (strip.marking()) deleteMarked();
+            else startMarking();
+        });
 
-        if (collection.size() < 2) findViewById(R.id.rotationGroup).setVisibility(View.GONE);
         TextView shuffle = findViewById(R.id.shuffleChoice);
         shuffle.setOnClickListener(v -> save(e -> e.putString(Config.WALLPAPER_ORDER_KEY,
                 shuffled() ? WallpaperRotation.ORDER_SEQUENTIAL : WallpaperRotation.ORDER_SHUFFLE)));
         slidingSwitch(shuffle);
         rows.add(() -> showState(shuffle, shuffled()));
-        if (captions.isEmpty()) findViewById(R.id.captionsChoice).setVisibility(View.GONE);
         toggle(R.id.captionsChoice, "wallpaper_captions", () -> config.wallpaperCaptions);
 
         TextView[] every = chips(R.id.rotationMinutes, ROTATION_MINUTES, n -> n == 0 ? getString(R.string.off) : duration(n));
@@ -389,10 +449,201 @@ public final class LauncherSettingsActivity extends Activity {
                 (e, i) -> e.putInt(Config.WALLPAPER_DIM_KEY, WALLPAPER_DIMS[i]));
     }
 
+    /** The pictures this TV has now, with what they are called. */
+    private void readPictures() {
+        File dir = Config.dir(this);
+        collection = WallpaperShelf.pictures(dir);
+        pictures.clear();
+        // A theme with a single wallpaper.jpg offers that picture too (Config maps the choice back to it).
+        File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
+        if (single != null && single.isFile()) pictures.add(single);
+        pictures.addAll(collection);
+        Map<String, String> captions = WallpaperShelf.names(dir);
+        named = !captions.isEmpty();
+        pictureNames.clear();
+        for (File picture : pictures) pictureNames.add(WallpaperCaptions.title(picture.getName(), captions));
+        pictureNames.add(getString(R.string.wallpaper_none));
+    }
+
+    /** The buttons over the row and the rows under it, for looking at the pictures or for marking some of them. */
+    private void showActions() {
+        boolean marking = strip.marking();
+        int marked = strip.marked().size();
+        addWallpapers.setVisibility(marking || canAdd ? View.VISIBLE : View.GONE);
+        addWallpapers.setContentDescription(getString(marking ? android.R.string.cancel : R.string.wallpaper_add));
+        addWallpapers.setCompoundDrawablesRelativeWithIntrinsicBounds(marking ? R.drawable.ic_menu_cancel : R.drawable.ic_menu_add, 0, 0, 0);
+        deleteWallpapers.setVisibility(pictures.isEmpty() ? View.GONE : View.VISIBLE);
+        deleteWallpapers.setContentDescription(marking ? getString(R.string.wallpaper_delete_marked, marked)
+                : getString(R.string.wallpaper_delete));
+        deleteWallpapers.setText(marked == 0 ? "" : String.valueOf(marked));
+        deleteWallpapers.setCompoundDrawablePadding(marked == 0 ? 0 : Math.round(7 * dp));
+        findViewById(R.id.captionsChoice).setVisibility(named ? View.VISIBLE : View.GONE);
+        findViewById(R.id.rotationGroup).setVisibility(marking || collection.size() < 2 ? View.GONE : View.VISIBLE);
+        findViewById(R.id.dimGroup).setVisibility(marking || pictures.isEmpty() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.markHint).setVisibility(marking ? View.VISIBLE : View.GONE);
+        nameFocused();
+    }
+
+    private void nameFocused() {
+        View focus = getCurrentFocus();
+        if (focus != null && (focus == addWallpapers || focus == deleteWallpapers)) wallpaperChoice.setText(focus.getContentDescription());
+        else namePicture(strip.focused());
+    }
+
     /** Above the row: the focused picture's name, or while none is focused the one on Home. */
     private void namePicture(int focused) {
         int position = focused >= 0 ? focused : shownPicture();
         wallpaperChoice.setText(position < 0 ? getString(R.string.wallpaper_theme_default) : pictureNames.get(position));
+    }
+
+    // Marking: OK chooses the pictures to delete instead of putting one on Home.
+
+    private void startMarking() {
+        if (strip.marking() || pictures.isEmpty()) return;
+        strip.mark(true);
+        showActions();
+        if (fades) Fluid.enter(findViewById(R.id.markHint), 0f, 18 * dp, 0);
+        if (strip.focused() < 0) strip.focusAgain();
+    }
+
+    private void mark(int position) {
+        strip.toggle(position);
+        showActions();
+    }
+
+    private void stopMarking() {
+        if (!strip.marking()) return;
+        strip.mark(false);
+        showActions();
+        if (!fades) return;
+        Fluid.enter(findViewById(R.id.rotationGroup), 0f, 18 * dp, 0);
+        Fluid.enter(findViewById(R.id.dimGroup), 0f, 18 * dp, 34);
+    }
+
+    /** Stops marking with focus on the pictures, whichever button or key asked for it. */
+    private void leaveMarking() {
+        strip.focusAgain();
+        stopMarking();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (strip.marking()) leaveMarking();
+        else super.onBackPressed();
+    }
+
+    /** Deletes the marked pictures. The nearest one that stays takes the place of the one on Home if that went too. */
+    private void deleteMarked() {
+        Set<File> going = new HashSet<>(strip.marked());
+        if (going.isEmpty()) {
+            leaveMarking();
+            return;
+        }
+        int shown = shownPicture();
+        boolean onHome = shown >= 0 && shown < pictures.size();
+        boolean goes = onHome && going.contains(pictures.get(shown));
+        File next = onHome ? WallpaperShelf.nearest(pictures, shown, going) : null;
+        int last = pictures.indexOf(strip.lastPicture());
+        File focus = last < 0 ? next : WallpaperShelf.nearest(pictures, last, going);
+        boolean rotates = rotating();
+        List<File> before = new ArrayList<>(pictures);
+        for (File picture : going) WallpaperShelf.remove(Config.dir(this), picture);
+        readPictures();
+        strip.changed(before);
+        strip.mark(false);   // after the change, so the ones that go keep their mark while they fade
+        if (rotates && collection.contains(next)) WallpaperPlayer.continueFrom(this, collection, next);
+        save(e -> {
+            if (!goes || rotates) return;
+            if (next == null) e.remove(Config.WALLPAPER_CHOICE_KEY);
+            else e.putString(Config.WALLPAPER_CHOICE_KEY, next.getName());
+        });
+        strip.focus(focus == null ? pictures.size() : pictures.indexOf(focus));
+    }
+
+    private void addPictures() {
+        if (aside) return;   // OK twice in a row
+        android.util.DisplayMetrics screen = getResources().getDisplayMetrics();
+        Intent ask = new Intent(ADD_PICTURES)
+                .putExtra("width", Math.round(screen.widthPixels * WallpaperPlayer.OVERSIZE))
+                .putExtra("height", Math.round(screen.heightPixels * WallpaperPlayer.OVERSIZE));
+        try {
+            startActivityForResult(ask, ADD_REQUEST);
+            stepAside(true);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Leaves only the wallpaper in sight while the screen that adds pictures is over this one. */
+    private void stepAside(boolean aside) {
+        this.aside = aside;
+        for (View part : new View[] {findViewById(R.id.settingsNav), findViewById(R.id.settingsPages)}) {
+            if (fades) Fluid.of(part, aside ? 240 : 480, Fluid.ARRIVE).alpha(aside ? 0f : 1f).start();
+            else part.setAlpha(aside ? 0f : 1f);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (aside) stepAside(false);
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        ClipData chosen = request == ADD_REQUEST && result == RESULT_OK && data != null ? data.getClipData() : null;
+        if (chosen == null) return;
+        // Opened here, while this screen may still read them, and copied without holding it up.
+        List<InputStream> open = new ArrayList<>();
+        List<String> called = new ArrayList<>();
+        for (int i = 0; i < chosen.getItemCount(); i++) {
+            Uri from = chosen.getItemAt(i).getUri();
+            try {
+                if (from == null || !"content".equals(from.getScheme())) throw new IOException("Not a content address");
+                String name = called(from);
+                InputStream in = getContentResolver().openInputStream(from);
+                if (in == null) throw new IOException("Nothing there");
+                called.add(name);
+                open.add(in);
+            } catch (IOException | RuntimeException unreadable) {
+                android.util.Log.w("TvHome.Wallpaper", "Cannot read a picture to add", unreadable);
+            }
+        }
+        int asked = chosen.getItemCount();
+        File dir = Config.dir(this);
+        new Thread(() -> {
+            List<File> added = new ArrayList<>();
+            for (int i = 0; i < open.size(); i++) {
+                try (InputStream in = open.get(i)) {
+                    added.add(WallpaperShelf.add(dir, in, called.get(i)));
+                } catch (IOException | RuntimeException refused) {
+                    android.util.Log.w("TvHome.Wallpaper", "Cannot add a picture", refused);
+                }
+            }
+            runOnUiThread(() -> showAdded(added, asked - added.size()));
+        }, "add-wallpapers").start();
+    }
+
+    /** What the other app calls the picture, without its extension; empty when it does not say. */
+    private String called(Uri picture) {
+        try (Cursor row = getContentResolver().query(picture, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            String name = row != null && row.moveToFirst() ? row.getString(0) : null;
+            return name == null ? "" : WallpaperCaptions.title(name, Collections.emptyMap());
+        }
+    }
+
+    /** The added pictures slide into the row, and the first of them goes on Home. */
+    private void showAdded(List<File> added, int refused) {
+        if (refused > 0) Toast.makeText(this, getString(R.string.wallpaper_not_added, refused), Toast.LENGTH_LONG).show();
+        if (added.isEmpty()) return;
+        List<File> before = new ArrayList<>(pictures);
+        readPictures();
+        config = Config.load(this);
+        strip.changed(before);
+        int first = pictures.indexOf(added.get(0));
+        pick(first);
+        if (first >= 0) strip.focus(first);
     }
 
     /** Home's picture behind this screen, at half its size: the shade over it leaves no detail to miss. */

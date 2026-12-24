@@ -44,7 +44,7 @@ final class WallpaperPlayer {
     private ImageView incoming;
     /** The picture under {@code incoming}, released once the fade is over. */
     private Bitmap outgoing;
-    private static final float OVERSIZE = 1.08f;
+    static final float OVERSIZE = 1.08f;
     private final Drawable shade;
     private final int backgroundColor;
     private final List<File> files;
@@ -107,7 +107,7 @@ final class WallpaperPlayer {
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         names = config.wallpaperCaptions && config.wallpaperEnabled && !files.isEmpty()
-                ? WallpaperCaptions.read(files.get(0).getParentFile()) : Collections.emptyMap();
+                ? WallpaperShelf.names(Config.dir(context)) : Collections.emptyMap();
         caption = names.isEmpty() ? null : makeCaption(context, root);
         if (config.wallpaperEnabled && !files.isEmpty()) {
             FrameLayout.LayoutParams full = new FrameLayout.LayoutParams(

@@ -13,6 +13,7 @@ liquid-glass menus and motion on every screen. It is not affiliated with CleanYo
 [App library](#app-library) ·
 [Launcher settings](#launcher-settings) ·
 [Wallpapers](#wallpapers) ·
+[Your own photos](#your-own-photos) ·
 [Floating clock](#floating-clock) ·
 [Motion values](#motion-values) ·
 [Theme keys](#theme-keys) ·
@@ -36,9 +37,10 @@ Home moves at 58 to 60.
 | App library | One row that scrolls sideways | Rows of six, with a tick on every app that is already on Home |
 | Launcher settings | One page | Four pages over the wallpaper, with every value in view |
 | Wallpaper, from the TV | Choosing a picture stops the rotation | Thumbnails, and the interval, the order, the names and the darkening of the rotation |
+| Your own photos | Copied into a theme's folder and pushed from a computer | Sent from a phone, and deleted on the TV |
 | Clock when Home is idle | Set in the theme's file | Set on the TV too, and floating over Home's pictures with the add-on |
 
-The launcher gains 18 classes and no library: the glass and the motion are plain Java over the two AndroidX libraries
+The launcher gains 19 classes and no library: the glass and the motion are plain Java over the two AndroidX libraries
 CleanYourTV already uses, RecyclerView and DynamicAnimation.
 
 ## Liquid glass
@@ -133,7 +135,7 @@ the two it will be. Holding OK offers **Open**, **Add to Home** or **Remove from
 
 | Wallpaper | Home |
 |---|---|
-| <img src="docs/myglass/settings.jpg" width="370" alt="Wallpaper page: thumbnails, automatic rotation, random order, picture names and darkening"> | <img src="docs/myglass/settings-home.jpg" width="370" alt="Home page: apps per row, rows below the dock, greeting, memory and storage"> |
+| <img src="docs/myglass/settings.jpg" width="370" alt="Wallpaper page: thumbnails with the plus and the bin above them, automatic rotation, random order, picture names and darkening"> | <img src="docs/myglass/settings-home.jpg" width="370" alt="Home page: apps per row, rows below the dock, greeting, memory and storage"> |
 
 | Clock | General |
 |---|---|
@@ -141,11 +143,13 @@ the two it will be. Holding OK offers **Open**, **Add to Home** or **Remove from
 
 | Page | Option | Values |
 |---|---|---|
-| Wallpaper | Picture | The theme's pictures as thumbnails, with the name of the focused one above them, or None |
+| Wallpaper | Picture | The theme's pictures and your own as thumbnails, with the name of the focused one above them, or None |
 | | Automatic rotation | Off, 5, 15 or 30 minutes, 1, 3 or 24 hours |
 | | Random order | On or off |
 | | Picture names | On or off |
 | | Darken wallpaper | 0, 15, 30, 45 or 60% |
+| | Add wallpapers | The plus over the thumbnails: [your own photos](#your-own-photos), with that add-on installed |
+| | Delete wallpapers | The bin beside it: OK marks pictures, and the bin again deletes them |
 | Home | Apps per row | 4 to 7 |
 | | Rows below dock | 0 to 3 rows kept in view under the dock |
 | | Greeting | On or off |
@@ -158,7 +162,7 @@ the two it will be. Holding OK offers **Open**, **Add to Home** or **Remove from
 | General | Animations | On or off |
 | | Advanced effects | On or off |
 | | Choose default home, TV system settings | Open Android's own screens |
-| | Follow theme (reset on-TV choices) | Clears everything chosen on these pages |
+| | Follow theme (reset on-TV choices) | Clears everything chosen on these pages. Your own photos stay |
 
 A choice made here wins over the theme's file until you press **Follow theme** or push a theme again.
 
@@ -174,6 +178,28 @@ seconds.
 The first twelve were made with ChatGPT: Fiordo, Vía Láctea, Eclipse, Saturno, Dunas and Bosque in the first row, and
 Costa, Neón, Tren, Mar, Observatorio and Vidrio in the second. The other ten are NASA photographs from orbit. Titles and
 licences are in [themes/myglass/CREDITS.md](themes/myglass/CREDITS.md).
+
+## Your own photos
+
+The plus on the Wallpaper page opens a QR code. The phone's camera opens the page behind it, where you choose the
+photos, frame them and send them, and each one shows up on the TV as it arrives. OK keeps them: they join the theme's
+pictures on Home, in the rotation and behind the clock.
+
+| On the phone | On the TV |
+|---|---|
+| <img src="docs/myglass/add-phone.jpg" width="250" alt="The page on the phone: a photo that fills the screen, with a slider to place it, an upright one kept whole over its own blurred colours, and the button that sends both"> | <img src="docs/myglass/add.gif" width="480" alt="The code on the TV: the steps get their ticks and three photos arrive one after another, beside the button that keeps them. The address is an example"><br><br><img src="docs/myglass/delete.gif" width="480" alt="Two photos marked on the Wallpaper page and deleted with the bin: the rest of the row closes up"> |
+
+- A phone's photo has eight times the pixels of this TV's screen, or more. The browser scales it down before sending it,
+  so a few hundred kilobytes travel and the TV opens nothing bigger. It warns about photos too small to look sharp.
+- An upright photo can fill the screen, with a slider for the part that is seen, or stay whole over its own colours,
+  blurred.
+- To delete, the bin beside the plus lets OK mark as many pictures as you like, and the bin again deletes them. Holding
+  OK on a picture starts there too. Back leaves them all.
+- Added photos have a folder of their own, so pushing a theme again leaves them where they are.
+
+The code and the page are an add-on, [addons/add-wallpapers](addons/add-wallpapers/), and the launcher still has no
+network permission. The TV serves the page itself, on your own network and only while that screen is open. Without the
+add-on there is no plus, but the bin is still there.
 
 ## Floating clock
 
@@ -217,9 +243,10 @@ over the pictures needs `floating_clock`; both are off by default. All the other
 ## Tested on
 
 Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.260716.013, at 1280x720. Measured frame
-by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried.
+by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
+that sends photos has been tried in Chromium, at the size of a phone and of a computer.
 
-The launcher's 329 unit tests pass and lint reports no errors. The APK is about 640 KB. The new labels are in English and
+The launcher's 337 unit tests pass and lint reports no errors. The APK is about 650 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
 
 ## Permissions
@@ -227,6 +254,9 @@ Spanish; with the TV in another language they show in English.
 On top of the launcher it starts from: `BLUETOOTH_CONNECT`, asked for when you open Bluetooth pairing from the panel,
 and a permission of its own that only lets the Floating Clock add-on, signed with the same key, read the wallpapers.
 No `INTERNET` permission and no analytics.
+
+The Add wallpapers add-on does ask for `INTERNET`: Android requires it to answer the phone on your own network, which is
+all it does.
 
 The key helper is an accessibility service that CleanYourTV already had. It is off unless you turn it on.
 
@@ -241,7 +271,7 @@ TV_HOST=<tv ip> tools/theme.sh themes/myglass
 ```
 
 On Windows, `launcher/build-and-install.ps1` and `tools/theme.ps1` do the same. The
-[Floating Clock add-on](addons/floating-clock-standby/) has its own steps.
+[Floating Clock](addons/floating-clock-standby/) and [Add wallpapers](addons/add-wallpapers/) add-ons have their own steps.
 
 The sleep timer and the remote's settings button also need the launcher's key helper. Turn it on in a second run of the
 installer, with `HOME_KEY_SERVICE=1` (`-HomeKeyService` on Windows), once the TV has restarted and come back to the new

@@ -51,10 +51,15 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 The launcher's own page lists its sections on the left, over the wallpaper that is on Home. Right (or OK) goes
 into the open section, Left comes back to its name.
 
-**Wallpaper**, only with a theme that brings pictures:
+**Wallpaper**, with a theme that brings pictures or an app that adds them:
 
-- Thumbnails of the theme's collection (and its `wallpaper.jpg`), then **None**; the focused one's name is above
-  them. OK puts a picture on Home. With the rotation on it goes on from there; with it off, the picture stays.
+- Thumbnails of the theme's collection (and its `wallpaper.jpg`) and of the pictures added on the TV, then **None**;
+  the focused one's name is above them. OK puts a picture on Home. With the rotation on it goes on from there; with
+  it off, the picture stays.
+- Up goes to the buttons over the thumbnails. The plus is **Add wallpapers**, there while an app that hands over
+  pictures is installed ([Adding wallpapers](#adding-wallpapers)). The bin is **Delete wallpapers**: OK marks each
+  picture to delete, and the bin again deletes them. Holding OK on a picture starts marking with that one. Back leaves
+  without deleting any. A deleted picture is gone for good, though pushing its theme again brings back the theme's own.
 - **Automatic rotation** off, or every 5, 15 or 30 minutes, or 1, 3 or 24 hours. **Random order** and
   **Picture names** (`wallpaper_captions`) on or off.
 - **Darken wallpaper** 0%, 15%, 30%, 45% or 60%.
@@ -92,6 +97,20 @@ into the open section, Left comes back to its name.
 CleanYourTV as Home, or CleanYourTV to return. The original launcher must be enabled; if the install
 script disabled it, run the [restore script](../README.md#restoring-your-tv) first. Some TVs provide no
 home picker.
+
+### Adding wallpapers
+
+The launcher has no network access, so it asks another app for the pictures. [Add wallpapers](../addons/add-wallpapers/)
+is one that takes them from a phone; any app can be one.
+
+- It has an exported activity for the action `com.gathin.tvhome.action.ADD_PICTURES` with the category `DEFAULT`. The
+  plus appears on the Wallpaper page while such an activity is installed.
+- The launcher opens it for a result, with the size a picture fills on Home in the int extras `width` and `height`.
+- It answers `RESULT_OK` with one `content://` address per picture in the intent's `ClipData` and
+  `FLAG_GRANT_READ_URI_PERMISSION`. A `DISPLAY_NAME` column, when it has one, names the picture.
+
+The launcher copies each JPEG, PNG or WebP picture of up to 10 MB into `files/my-wallpapers/`, which pushing a theme
+leaves alone, and shows the first of them. A TV holds 100 pictures, the theme's among them.
 
 ## Languages
 

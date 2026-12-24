@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Add wallpapers</string>
+    <string name="step_scan">Point your phone\'s camera at the code and open the link.</string>
+    <string name="step_choose">Choose your photos and send them.</string>
+    <string name="step_keep">They show up here. Press OK to keep them.</string>
+    <string name="same_network">The phone has to be on the same Wi-Fi as the TV.\nOn a computer, open %1$s</string>
+    <string name="no_network">The TV is not connected to your network. Connect it to the Wi-Fi and open this screen again.</string>
+    <string name="keep">Keep on the TV (%d)</string>
+</resources>

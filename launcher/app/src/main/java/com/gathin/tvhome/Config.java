@@ -721,17 +721,17 @@ final class Config {
         wallpaperOrder = choices.getString(WALLPAPER_ORDER_KEY, wallpaperOrder);
         // An unknown order must not silently change how an existing collection rotates.
         if (!WallpaperRotation.validOrder(wallpaperOrder)) wallpaperOrder = WallpaperRotation.ORDER_SHUFFLE;
+        List<File> shelf = WallpaperShelf.pictures(dir);
         List<File> wallpapers = new ArrayList<>();
-        if (rotationMinutes > 0 && dir != null && (wallpaperEnabled || rotateOnTv)) {
-            wallpapers.addAll(WallpaperRotation.images(new File(dir, "wallpapers")));
+        if (rotationMinutes > 0 && (wallpaperEnabled || rotateOnTv)) {
+            wallpapers.addAll(shelf);
             if (!wallpapers.isEmpty()) wallpaperEnabled = true;
         }
         if (wallpapers.isEmpty() && wallpaper != null) wallpapers.add(wallpaper);
-        // An on-TV wallpaper pick overrides the theme: a filename from the wallpapers/
-        // collection, or "none". Unset means the theme decides (off by default).
+        // An on-TV wallpaper pick overrides the theme: the filename of one of this TV's pictures, the
+        // theme's or an added one, or "none". Unset means the theme decides (off by default).
         String wallpaperChoice = choices.getString(WALLPAPER_CHOICE_KEY, null);
-        List<File> chosen = WallpaperRotation.chosen(dir == null ? Collections.emptyList()
-                : WallpaperRotation.images(new File(dir, "wallpapers")), wallpaper, wallpaperChoice);
+        List<File> chosen = WallpaperRotation.chosen(shelf, wallpaper, wallpaperChoice);
         if (chosen != null) {
             wallpapers.clear();
             wallpapers.addAll(chosen);

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Añadir fondos</string>
+    <string name="step_scan">Apunta al código con la cámara del teléfono y abre el enlace.</string>
+    <string name="step_choose">Elige tus fotos y envíalas.</string>
+    <string name="step_keep">Irán apareciendo aquí. Pulsa OK para guardarlas.</string>
+    <string name="same_network">El teléfono tiene que estar en el mismo Wi-Fi que la tele.\nDesde un PC, abre %1$s</string>
+    <string name="no_network">La tele no está conectada a tu red. Conéctala al Wi-Fi y vuelve a abrir esta pantalla.</string>
+    <string name="keep">Guardar en la tele (%d)</string>
+</resources>

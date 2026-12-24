@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What to do on the left and the code on the right; under both, the pictures once there are some. Each text's tag is
+     its weight in the launcher's typeface (AddActivity.wear). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#8C0C1725"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="72dp"
+    android:paddingVertical="36dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/about"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="56dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:orientation="vertical">
+
+            <TextView style="@style/Words" android:tag="light" android:fontFamily="sans-serif-light" android:letterSpacing="-0.02"
+                android:text="@string/app_name" android:textSize="38sp" />
+
+            <LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:clipChildren="false" android:orientation="vertical">
+                <LinearLayout style="@style/Step">
+                    <TextView android:id="@+id/step1" style="@style/Number" android:tag="medium" android:text="1" />
+                    <TextView style="@style/Words" android:tag="regular" android:text="@string/step_scan" />
+                </LinearLayout>
+                <LinearLayout style="@style/Step">
+                    <TextView android:id="@+id/step2" style="@style/Number" android:tag="medium" android:text="2" />
+                    <TextView style="@style/Words" android:tag="regular" android:text="@string/step_choose" />
+                </LinearLayout>
+                <LinearLayout style="@style/Step">
+                    <TextView android:id="@+id/step3" style="@style/Number" android:tag="medium" android:text="3" />
+                    <TextView style="@style/Words" android:tag="regular" android:text="@string/step_keep" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:id="@+id/note" style="@style/Words" android:tag="regular" android:layout_marginTop="28dp"
+                android:lineSpacingMultiplier="1.25" android:textColor="#FFC6D8E6" android:textSize="16sp" />
+        </LinearLayout>
+
+        <io.github.fiskk.addwallpapers.QrView
+            android:id="@+id/code"
+            android:layout_width="288dp"
+            android:layout_height="288dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/received"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/glass"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_marginEnd="14dp"
+            android:layout_weight="1"
+            android:focusable="false"
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="28dp"
+            android:scrollbars="none">
+
+            <LinearLayout android:id="@+id/row" android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:clipChildren="false" android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/keep"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:background="@drawable/button"
+            android:clickable="true"
+            android:defaultFocusHighlightEnabled="false"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingHorizontal="24dp"
+            android:singleLine="true"
+            android:tag="medium"
+            android:textColor="#FF18202B"
+            android:textSize="18sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -68,6 +68,10 @@
         <!-- China-market MIUI TV firmware: the Settings and Wi-Fi pills fall back to Xiaomi's settings app.
              Fire TV: the real settings menu lives in the stock launcher (see settings_fallback_components). -->
         <package android:name="com.xiaomi.mitv.settings" />
+        <!-- Launcher settings offers to add wallpapers while an app that hands over pictures is installed. -->
+        <intent>
+            <action android:name="com.gathin.tvhome.action.ADD_PICTURES" />
+        </intent>
         <!-- floating_clock: Launcher settings offers the switch while the add-on is installed. -->
         <package android:name="io.github.shiruiliu.floatingclock" />
         <package android:name="com.tcl.settings" />

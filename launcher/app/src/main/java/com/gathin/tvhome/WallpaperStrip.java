@@ -10,11 +10,16 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -25,34 +30,58 @@ final class WallpaperStrip extends RecyclerView.Adapter<WallpaperStrip.Holder> {
     static final class Holder extends RecyclerView.ViewHolder {
         final ImageView picture;
         final TextView title;
+        /** Over a picture marked to be deleted. */
+        final View mark;
 
         Holder(View view) {
             super(view);
             picture = view.findViewById(R.id.picture);
             title = view.findViewById(R.id.title);
+            mark = view.findViewById(R.id.mark);
             picture.setClipToOutline(true);
         }
     }
 
+    /** What the remote does to a tile, by its position. */
+    interface Listener {
+        /** OK. */
+        void onPick(int position);
+
+        /** OK held down. */
+        void onHold(int position);
+
+        /** It has focus now; -1 when focus leaves the row. */
+        void onFocus(int position);
+    }
+
+    private static final float MARKED_SIZE = 0.88f;
+
     private final RecyclerView list;
+    /** The activity's lists: it changes them and then calls {@link #changed}. */
     private final List<File> pictures;
     private final List<String> titles;
-    private final Bitmap[] thumbnails;
+    /** By file and not by place, which changes when a picture is added or deleted. Filled on the decoder's thread. */
+    private final Map<File, Bitmap> thumbnails = new ConcurrentHashMap<>();
+    private final Set<File> marked = new HashSet<>();
     private final int thumbnailWidth;
-    private final IntConsumer onPick;
-    /** Told the focused tile's position, or -1 when focus leaves the row. */
-    private final IntConsumer onFocus;
+    private final Listener listener;
+    private final boolean moves;
     private final ExecutorService decoder = Executors.newSingleThreadExecutor();
     private int selected = -1;
+    private boolean marking;
+    /** The tile that has focus or had it last; -1 before any had. */
+    private int last = -1;
 
-    /** @param titles one name for each picture, then the one for no wallpaper. */
-    WallpaperStrip(RecyclerView list, List<File> pictures, List<String> titles, IntConsumer onPick, IntConsumer onFocus) {
+    /**
+     * @param titles one name for each picture, then the one for no wallpaper
+     * @param moves  whether tiles slide and fade when they change
+     */
+    WallpaperStrip(RecyclerView list, List<File> pictures, List<String> titles, boolean moves, Listener listener) {
         this.list = list;
         this.pictures = pictures;
         this.titles = titles;
-        this.onPick = onPick;
-        this.onFocus = onFocus;
-        thumbnails = new Bitmap[pictures.size()];
+        this.moves = moves;
+        this.listener = listener;
         thumbnailWidth = Math.round(160 * list.getResources().getDisplayMetrics().density);
         int margin = Math.round(60 * list.getResources().getDisplayMetrics().density);
         list.setLayoutManager(new LinearLayoutManager(list.getContext(), RecyclerView.HORIZONTAL, false) {
@@ -68,7 +97,14 @@ final class WallpaperStrip extends RecyclerView.Adapter<WallpaperStrip.Holder> {
                 return true;
             }
         });
-        list.setItemAnimator(null);
+        DefaultItemAnimator slide = null;
+        if (moves) {
+            slide = new DefaultItemAnimator();
+            slide.setRemoveDuration(200);
+            slide.setMoveDuration(360);
+            slide.setAddDuration(320);
+        }
+        list.setItemAnimator(slide);
         list.setAdapter(this);
         list.setHorizontalFadingEdgeEnabled(true);
         list.setFadingEdgeLength(Math.round(28 * list.getResources().getDisplayMetrics().density));
@@ -77,22 +113,30 @@ final class WallpaperStrip extends RecyclerView.Adapter<WallpaperStrip.Holder> {
     /** Marks a tile as the one in use, without rebinding it: a rebound tile would drop the focus. */
     void select(int position) {
         selected = position;
-        for (int i = 0; i < list.getChildCount(); i++) {
-            View child = list.getChildAt(i);
-            child.setSelected(list.getChildAdapterPosition(child) == position);
-        }
+        dressAll(false);
     }
 
     /** Brings the tile in use on screen, with some of the one before it. */
     void showSelected() {
-        ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(Math.max(0, selected),
-                selected > 0 ? Math.round(60 * list.getResources().getDisplayMetrics().density) : 0);
+        bring(Math.max(0, selected));
+    }
+
+    private void bring(int position) {
+        ((LinearLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(position,
+                position > 0 ? Math.round(60 * list.getResources().getDisplayMetrics().density) : 0);
     }
 
     void focusSelected() {
-        int position = Math.max(0, selected);
-        RecyclerView.ViewHolder shown = list.findViewHolderForAdapterPosition(position);
-        if (shown == null) showSelected();
+        focus(Math.max(0, selected));
+    }
+
+    /** Back to the tile that had focus last, or the one in use. */
+    void focusAgain() {
+        focus(last < 0 ? Math.max(0, selected) : Math.min(last, titles.size() - 1));
+    }
+
+    void focus(int position) {
+        if (list.findViewHolderForAdapterPosition(position) == null) bring(position);
         list.post(() -> {
             RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(position);
             if (holder != null) holder.itemView.requestFocus();
@@ -104,6 +148,77 @@ final class WallpaperStrip extends RecyclerView.Adapter<WallpaperStrip.Holder> {
         View child = list.getFocusedChild();
         return child == null ? -1 : list.getChildAdapterPosition(child);
     }
+
+    /** The picture that has focus or had it last; null for none. */
+    File lastPicture() {
+        return last >= 0 && last < pictures.size() ? pictures.get(last) : null;
+    }
+
+    // ---- marking ------------------------------------------------------------------------------------
+
+    /** Starts choosing pictures to delete, or stops and forgets which were chosen. */
+    void mark(boolean on) {
+        marking = on;
+        marked.clear();
+        dressAll(moves);
+    }
+
+    boolean marking() {
+        return marking;
+    }
+
+    /** Marks a picture, or takes its mark off. */
+    void toggle(int position) {
+        if (!marking || position < 0 || position >= pictures.size()) return;
+        File picture = pictures.get(position);
+        if (!marked.remove(picture)) marked.add(picture);
+        RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(position);
+        if (holder != null) dress((Holder) holder, position, moves);
+    }
+
+    Set<File> marked() {
+        return marked;
+    }
+
+    /** The pictures are others than {@code before}: the ones that stay keep their tile and their thumbnail. */
+    void changed(List<File> before) {
+        thumbnails.keySet().retainAll(pictures);
+        for (int i = before.size() - 1; i >= 0; i--) if (!pictures.contains(before.get(i))) notifyItemRemoved(i);
+        for (int i = 0; i < pictures.size(); i++) if (!before.contains(pictures.get(i))) notifyItemInserted(i);
+    }
+
+    private void dressAll(boolean animate) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            Holder holder = (Holder) list.getChildViewHolder(list.getChildAt(i));
+            int position = holder.getBindingAdapterPosition();
+            if (position >= 0) dress(holder, position, animate);
+        }
+    }
+
+    /** How a tile stands: in use, marked to go, or, for "None", out of the question while others are marked. */
+    private void dress(Holder holder, int position, boolean animate) {
+        boolean goes = position < pictures.size() && marked.contains(pictures.get(position));
+        String name = titles.get(position);
+        holder.itemView.setSelected(!marking && position == selected);
+        holder.itemView.setContentDescription(goes
+                ? name + ", " + list.getResources().getString(R.string.wallpaper_marked) : name);
+        holder.title.setAlpha(marking ? 0.35f : 1f);
+        float size = goes ? MARKED_SIZE : 1f;
+        if (!animate) {
+            holder.picture.animate().cancel();
+            holder.mark.animate().cancel();
+            holder.picture.setScaleX(size);
+            holder.picture.setScaleY(size);
+            holder.mark.setScaleX(size);
+            holder.mark.setScaleY(size);
+            holder.mark.setAlpha(goes ? 1f : 0f);
+            return;
+        }
+        Fluid.of(holder.picture, 420, Fluid.ARRIVE).scaleX(size).scaleY(size).start();
+        Fluid.of(holder.mark, 420, Fluid.ARRIVE).scaleX(size).scaleY(size).alpha(goes ? 1f : 0f).start();
+    }
+
+    // ---- tiles --------------------------------------------------------------------------------------
 
     /** Decodes a picture at about {@code width} on the same thread as the tiles. */
     void decode(File picture, int width, Consumer<Bitmap> then) {
@@ -126,27 +241,43 @@ final class WallpaperStrip extends RecyclerView.Adapter<WallpaperStrip.Holder> {
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_wallpaper, parent, false));
+        Holder holder = new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_wallpaper, parent, false));
+        holder.itemView.setOnClickListener(v -> tell(listener::onPick, holder));
+        holder.itemView.setOnLongClickListener(v -> {
+            tell(listener::onHold, holder);
+            return true;
+        });
+        holder.itemView.setOnFocusChangeListener((v, focused) -> {
+            int position = holder.getBindingAdapterPosition();
+            if (focused && position >= 0) last = position;
+            listener.onFocus(focused ? position : -1);
+        });
+        return holder;
+    }
+
+    /** A tile on its way out no longer has a position, and nobody hears of it. */
+    private static void tell(IntConsumer what, Holder holder) {
+        int position = holder.getBindingAdapterPosition();
+        if (position >= 0) what.accept(position);
     }
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        holder.picture.setTag(position);
-        holder.title.setText(position < pictures.size() ? "" : titles.get(position));
-        holder.itemView.setContentDescription(titles.get(position));
-        holder.itemView.setOnFocusChangeListener((v, focused) -> onFocus.accept(focused ? holder.getBindingAdapterPosition() : -1));
-        holder.itemView.setSelected(position == selected);
-        holder.itemView.setOnClickListener(v -> onPick.accept(holder.getBindingAdapterPosition()));
-        Bitmap ready = position < thumbnails.length ? thumbnails[position] : null;
+        File picture = position < pictures.size() ? pictures.get(position) : null;
+        holder.picture.setTag(picture);
+        holder.title.setText(picture != null ? "" : titles.get(position));
+        dress(holder, position, false);
+        Bitmap ready = picture == null ? null : thumbnails.get(picture);
         holder.picture.setImageBitmap(ready);
-        if (ready != null || position >= thumbnails.length || decoder.isShutdown()) return;
+        if (ready != null || picture == null || decoder.isShutdown()) return;
         decoder.execute(() -> {
-            Bitmap decoded = thumbnails[position];
-            Bitmap bitmap = decoded != null ? decoded : thumbnail(pictures.get(position), thumbnailWidth);
+            Bitmap decoded = thumbnails.get(picture);
+            Bitmap bitmap = decoded != null ? decoded : thumbnail(picture, thumbnailWidth);
+            if (bitmap == null) return;
+            thumbnails.put(picture, bitmap);
             list.post(() -> {
-                thumbnails[position] = bitmap;
                 // By tag, not by position in the list: a tile kept just off screen comes back without a new bind.
-                if (Integer.valueOf(position).equals(holder.picture.getTag())) holder.picture.setImageBitmap(bitmap);
+                if (picture.equals(holder.picture.getTag())) holder.picture.setImageBitmap(bitmap);
             });
         });
     }

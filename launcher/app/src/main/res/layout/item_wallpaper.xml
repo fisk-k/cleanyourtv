@@ -17,6 +17,17 @@
         android:importantForAccessibility="no"
         android:scaleType="centerCrop" />
 
+    <!-- Over a picture marked to be deleted. -->
+    <ImageView
+        android:id="@+id/mark"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@drawable/settings_picture_marked"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:src="@drawable/ic_menu_delete" />
+
     <!-- Only the tile without a picture says its name here; the others say theirs above the row. -->
     <TextView
         android:id="@+id/title"

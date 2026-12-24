@@ -1,0 +1,6 @@
+<!-- Over a wallpaper marked to be deleted, with the bin on it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#B3401622" />
+    <corners android:radius="12dp" />
+    <stroke android:width="2dp" android:color="#FFFF9AA2" />
+</shape>

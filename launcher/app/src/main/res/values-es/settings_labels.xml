@@ -2,6 +2,12 @@
     <string name="wallpaper_rotation">Rotación automática</string>
     <string name="wallpaper_shuffle">Orden aleatorio</string>
     <string name="wallpaper_names">Nombre del fondo</string>
+    <string name="wallpaper_add">Añadir fondos</string>
+    <string name="wallpaper_delete">Borrar fondos</string>
+    <string name="wallpaper_delete_marked">Borrar los marcados (%d)</string>
+    <string name="wallpaper_marked">marcado para borrar</string>
+    <string name="wallpaper_mark_hint">Pulsa OK en cada fondo que quieras borrar y sube a la papelera.\nCon Atrás sales sin borrar ninguno.</string>
+    <string name="wallpaper_not_added">No se pudieron añadir %d de las fotos</string>
     <string name="wallpaper_dim_label">Oscurecer el fondo</string>
     <string name="home_greeting">Saludo</string>
     <string name="home_stats">Memoria y almacenamiento</string>

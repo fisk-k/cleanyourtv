@@ -2,6 +2,12 @@
     <string name="wallpaper_rotation">Automatic rotation</string>
     <string name="wallpaper_shuffle">Random order</string>
     <string name="wallpaper_names">Picture names</string>
+    <string name="wallpaper_add">Add wallpapers</string>
+    <string name="wallpaper_delete">Delete wallpapers</string>
+    <string name="wallpaper_delete_marked">Delete the marked ones (%d)</string>
+    <string name="wallpaper_marked">marked to be deleted</string>
+    <string name="wallpaper_mark_hint">Press OK on each picture you want to delete, then go up to the bin.\nBack leaves without deleting any.</string>
+    <string name="wallpaper_not_added">Could not add %d of the pictures</string>
     <string name="wallpaper_dim_label">Darken wallpaper</string>
     <string name="home_greeting">Greeting</string>
     <string name="home_stats">Memory and storage</string>
