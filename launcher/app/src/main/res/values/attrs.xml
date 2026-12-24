@@ -12,6 +12,8 @@
     <attr name="dateSize" format="dimension" />
     <attr name="dateSpacing" format="float" />
     <attr name="dateInk" format="color" />
+    <!-- The clock's digits: "tnum" makes them all one width, empty leaves them as the typeface draws them. -->
+    <attr name="clockDigits" format="string" />
     <!-- The surface behind menus and prompts. -->
     <attr name="panelGlass" format="reference" />
 </resources>

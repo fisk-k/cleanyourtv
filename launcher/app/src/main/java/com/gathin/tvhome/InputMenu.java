@@ -328,26 +328,7 @@ final class InputMenu {
     /** The TV's own source-selection panel, for TVs that have no TvInputManager (TCL Android TV 9): a
      *  service, or an activity on sets whose panel is a dialog (BYINTEK U4's QuickSourceActivity). */
     void openSourcePanel() {
-        Intent i = new Intent(sourcePanelAction);
-        ComponentName c = ComponentName.unflattenFromString(sourcePanelService);
-        if (c != null) i.setComponent(c);
-        int eq = sourcePanelExtra.indexOf('=');
-        if (eq > 0) {
-            try {
-                i.putExtra(sourcePanelExtra.substring(0, eq).trim(),
-                        Integer.parseInt(sourcePanelExtra.substring(eq + 1).trim()));
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        try {
-            if (activity.getPackageManager().resolveActivity(i, 0) != null) {
-                activity.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return;
-            }
-            activity.startService(i);
-        } catch (Exception e) {
-            Toast.makeText(activity, R.string.not_available, Toast.LENGTH_SHORT).show();
-        }
+        MainActivity.openSourcePanel(activity, sourcePanelService, sourcePanelAction, sourcePanelExtra);
     }
 
     private void start(Intent i) {

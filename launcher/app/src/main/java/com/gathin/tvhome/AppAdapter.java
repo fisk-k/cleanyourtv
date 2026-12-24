@@ -51,6 +51,9 @@ import java.util.Set;
  */
 public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+    private static final String AMAZON_STORE = "com.amazon.venezia";
+    private static final String AMAZON_STORE_ACTION = "com.amazon.venezia.ade.FIND_LAUNCH";
+
     interface TileListener {
         void onTileFocused(int position, View card);
 
@@ -222,6 +225,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final boolean alignLibrary;
     /** cool_glass with advanced_effects: the tiles move on springs (TileMotion) and apps open out of them. */
     private final boolean fluid;
+    /** Pixels a side that an app's glow is picked from: 32, or with cool_glass the 12 its colours were chosen at. */
+    private final int glowSamples;
     private int cameFrom;
     /** How much of the grid's height lies behind the header, which the tiles' size leaves out. */
     private int headroom;
@@ -256,6 +261,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.appBanners = cfg.appBanners;
         this.uniformTiles = cfg.uniformTiles;
         this.fluid = cfg.coolGlass && advancedEffects && !reducedMotion;
+        this.glowSamples = cfg.coolGlass ? 12 : 32;
         this.alignLibrary = cfg.coolGlass && !cfg.singleRow && !ctx.getResources().getBoolean(R.bool.rtl_app_grid);
         // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
         // its view being rebound to whatever app now sits in that slot.
@@ -275,6 +281,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // The LEANBACK query is shared with the module-card check (MainActivity); copy it before adding
         // library apps so the caller's list stays as it was.
         List<ResolveInfo> found = new ArrayList<>(leanback);
+        ResolveInfo store = pm.resolveActivity(new Intent(AMAZON_STORE_ACTION).setPackage(AMAZON_STORE), 0);
+        if (store != null) found.add(store);
         Set<String> tvPackages = new HashSet<>();
         for (ResolveInfo ri : found) if (ri.activityInfo != null) tvPackages.add(ri.activityInfo.packageName);
         leanbackPackages = tvPackages;
@@ -525,6 +533,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             h.card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, e.backdrop));
         }
         if (e.banner != null) {
+            h.icon.setImageDrawable(null);
             h.banner.setImageDrawable(e.banner);
             h.banner.setVisibility(View.VISIBLE);
             h.icon.setVisibility(View.GONE);
@@ -598,6 +607,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // already running resumes instead of restarting; only phone apps added from the library use plain MAIN.
         if (leanbackPackages.contains(e.pkg)) i.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         String action = launchActions.get(e.pkg);
+        if (action == null && AMAZON_STORE.equals(e.pkg)) action = AMAZON_STORE_ACTION;
         String inputId = LaunchActions.inputId(action);
         if (inputId != null) {
             listener.onOpenInput(inputId);
@@ -748,7 +758,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (position < 0 || position >= items.size()) return 0xFF444444;
         Entry e = items.get(position);
         if (e.ambient == 0) {
-            e.ambient = uniformTiles && e.banner == null ? dominantColor(e.icon) : vividColor(e.banner != null ? e.banner : e.icon);
+            e.ambient = uniformTiles && e.banner == null ? dominantColor(e.icon, glowSamples)
+                    : vividColor(e.banner != null ? e.banner : e.icon, glowSamples);
         }
         return e.ambient;
     }
@@ -760,7 +771,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      * The colour covering most of an icon, for a card that should read as that app: a small saturated badge
      * (a red "new" corner on a blue icon) must not win, as it can with {@link #vividColor}. Grey if none.
      */
-    private static int dominantColor(Drawable live) {
+    private static int dominantColor(Drawable live, int vividSamples) {
         if (live == null) return 0xFF6E6E73;
         Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
         Rect saved = new Rect(d.getBounds());
@@ -794,7 +805,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         for (int i = 1; i < 12; i++) if (weight[i] > weight[best]) best = i;
         if (weight[best] < n * n * 0.03f) {
             // Multicolored icon without a single dominant hue: pick its most vivid colour
-            return vividColor(live);
+            return vividColor(live, vividSamples);
         }
         float w = weight[best];
         return Color.rgb((int) (sum[best][0] / w), (int) (sum[best][1] / w), (int) (sum[best][2] / w));
@@ -913,12 +924,21 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return Math.max(0, Math.min(255, Math.round(v)));
     }
 
-    private static int vividColor(Drawable live) {
+    /** Vividness score for one pixel: saturation × brightness, in [0, 1]. Package-private for tests. */
+    static float vividScore(int argb) {
+        int pr = (argb >> 16) & 0xFF, pg = (argb >> 8) & 0xFF, pb = argb & 0xFF;
+        int max = Math.max(pr, Math.max(pg, pb));
+        int min = Math.min(pr, Math.min(pg, pb));
+        float sat = max == 0 ? 0f : (max - min) / (float) max;
+        float val = max / 255f;
+        return sat * Math.min(1f, val * 1.4f);
+    }
+
+    private static int vividColor(Drawable live, int n) {
         if (live == null) return 0xFF444444;
         // Draw a private copy: changing the bounds of the drawable an ImageView shows would blank the tile.
         Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
         Rect saved = new Rect(d.getBounds());
-        int n = 12;
         Bitmap bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         d.setBounds(0, 0, n, n);
@@ -936,11 +956,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             r += pr;
             g += pg;
             b += pb;
-            int max = Math.max(pr, Math.max(pg, pb));
-            int min = Math.min(pr, Math.min(pg, pb));
-            float sat = max == 0 ? 0f : (max - min) / (float) max;
-            float val = max / 255f;
-            float score = sat * Math.min(1f, val * 1.4f);   // saturated and not too dark
+            float score = vividScore(p);
             if (score > bestScore) {
                 bestScore = score;
                 best = p;

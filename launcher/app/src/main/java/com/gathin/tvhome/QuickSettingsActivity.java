@@ -88,7 +88,7 @@ public final class QuickSettingsActivity extends Activity {
         }
         bluetoothTarget = SystemSettings.intent(this, bluetooth);
         findViewById(R.id.quickBt).setOnClickListener(v -> openBluetooth());
-        bind(R.id.quickDisplay, SystemSettings.intent(this, Settings.ACTION_DISPLAY_SETTINGS));
+        bind(R.id.quickDisplay, SystemSettings.displayIntent(this));
         bind(R.id.quickApps, SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
         bind(R.id.quickHome, new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
         View saver = findViewById(R.id.quickSaver);

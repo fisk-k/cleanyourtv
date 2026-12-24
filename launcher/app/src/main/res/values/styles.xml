@@ -14,6 +14,7 @@
         <item name="dateSize">14sp</item>
         <item name="dateSpacing">0.14</item>
         <item name="dateInk">#A6FFFFFF</item>
+        <item name="clockDigits">tnum</item>
         <item name="panelGlass">@drawable/glass_panel</item>
     </style>
     <style name="Theme.TvHome.CoolGlass">
@@ -27,6 +28,7 @@
         <item name="dateSize">17sp</item>
         <item name="dateSpacing">0</item>
         <item name="dateInk">#E6E3EEF7</item>
+        <item name="clockDigits"></item>
         <item name="panelGlass">@drawable/glass_panel_cool</item>
         <item name="android:colorAccent">#FF8FD0F5</item>
         <item name="android:alertDialogTheme">@style/GlassDialog</item>
