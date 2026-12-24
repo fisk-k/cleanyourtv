@@ -26,7 +26,7 @@ Home moves at 58 to 60.
 
 ## What it adds
 
-| | CleanYourTV 3.3 | MyGlass |
+| | CleanYourTV 3.8 | MyGlass |
 |---|---|---|
 | Menus and panels | Translucent boxes, without blur | Glass that shows the screen behind it blurred and bends it at the rim |
 | Focus in menus and lists | Each row lights up on its own | One highlight that flows from row to row and from value to value |
@@ -246,7 +246,7 @@ Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.26
 by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
 that sends photos has been tried from a phone and from Chromium on a computer.
 
-The launcher's 337 unit tests pass and lint reports no errors. The APK is about 650 KB. The new labels are in English and
+The launcher's 396 unit tests pass and lint reports no errors. The APK is about 690 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
 
 ## Permissions
@@ -278,12 +278,12 @@ installer, with `HOME_KEY_SERVICE=1` (`-HomeKeyService` on Windows), once the TV
 Home with ADB still working. A JVC set with a CVTE board hung on its boot animation after both were done before one
 restart ([#741](https://github.com/Gathin23/cleanyourtv/discussions/741)).
 
-This fork starts from launcher 3.3, so Android will not install it over a newer CleanYourTV launcher. Bring the stock
+This fork starts from launcher 3.8, so Android will not install it over a newer CleanYourTV launcher. Bring the stock
 launcher back first ([docs/restore.md](docs/restore.md)) and remove the newer one.
 
 ## Credits
 
-Built on CleanYourTV at [8672e68e](https://github.com/Gathin23/cleanyourtv/commit/8672e68e) (3 November 2026), under its
+Built on CleanYourTV at [2e51b292](https://github.com/Gathin23/cleanyourtv/commit/2e51b292) (21 December 2026), under its
 [MIT licence](LICENSE). The Floating Clock add-on is adapted from the one by
 [@shirui-liu](https://github.com/shirui-liu). The pictures and their licences are in
 [themes/myglass/CREDITS.md](themes/myglass/CREDITS.md).
