@@ -579,6 +579,78 @@
          Floating Clock add-on (Floating Clock) when it is installed, and the built-in clock when it is
          not. Off by default; a theme can set "floating_clock": true. -->
     <bool name="floating_clock">false</bool>
+    <!-- Seconds Home may sit untouched before everything on it fades and only its wallpaper is left, without the shade the
+         text needs; 0 turns it off. The next key brings Home back and does nothing else (volume, playback and
+         wallpaper_channel_keys keep doing their own thing). Up to 600; a theme can set "home_idle_picture_seconds": 20. -->
+    <integer name="home_idle_picture_seconds">0</integer>
+    <!-- Which pictures of a rotating wallpaper collection go first, by how light they are: the lightest third from sunrise
+         to noon, the middle one until half an hour after sunset and the darkest at night. The others follow, so every
+         picture still has its turn before any comes back. Pictures added on the TV are sorted too. The groups a theme
+         names in wallpaper_moods win. A theme can set "wallpaper_by_light": true. -->
+    <bool name="wallpaper_by_light">false</bool>
+    <!-- With cool_glass, the glass takes the main colour of the wallpaper behind it instead of its own pale blue. A
+         picture with hardly any colour leaves it as it is. A theme can set "wallpaper_tint": true. -->
+    <bool name="wallpaper_tint">false</bool>
+    <!-- On Home, the remote's Channel Up shows the next wallpaper of a rotation and Channel Down the one before. Off by
+         default; a theme can set "wallpaper_channel_keys": true. -->
+    <bool name="wallpaper_channel_keys">false</bool>
+    <!-- Beside Home's buttons, and only while there is something to say: no internet, the minutes left on the sleep timer,
+         sound that goes to headphones, a remote at 20% of battery or less (Android 12 and later, for remotes that report
+         it). A theme can set "status_icons": true. -->
+    <bool name="status_icons">false</bool>
+    <!-- With cool_glass and advanced_effects, the focused app turns a few degrees the way focus came in, and settles. A
+         theme can set "tile_tilt": true. -->
+    <bool name="tile_tilt">false</bool>
+    <!-- A short tick as focus moves and two notes as an app opens, at the TV's own volume. A theme can set
+         "nav_sounds": true. -->
+    <bool name="nav_sounds">false</bool>
+    <!-- A power button beside the quick panel's gear, with "Turn off now" and "Restart…". Both need the key helper
+         (HOME_KEY_SERVICE=1); without it the button is not there. A theme can set "panel_power": true. -->
+    <bool name="panel_power">false</bool>
+    <!-- What an app is playing, from the media session it shares with Android: its cover, title and artist under Home's
+         clock while it plays (with cool_glass), a card with previous, pause and next in the quick panel, and a line on the
+         Floating Clock add-on. Needs the launcher's notification access (adb: cmd notification allow_listener
+         com.gathin.tvhome/.GuardRevival); nothing leaves the TV. A theme can set "now_playing": true. -->
+    <bool name="now_playing">false</bool>
+    <!-- The TV's notifications in the quick panel, read while it is open: a row says how many there are and opens them.
+         OK opens one, holding OK takes it away. Needs the same access as now_playing. A theme can set
+         "panel_notifications": true. -->
+    <bool name="panel_notifications">false</bool>
+    <!-- Pressing the remote's Home button twice opens the apps opened last from Home, in a row over it. They come from the
+         launcher's own notes, kept with cinematic_home. A theme can set "recent_apps": true. -->
+    <bool name="recent_apps">false</bool>
+    <!-- These three come from the Home feed add-on, which goes online so that the launcher need not, and are
+         nothing without it. With cool_glass only.
+         home_weather: the sky, the temperature and the next rain of a city chosen in Launcher settings, under the clock, and
+         on the Floating Clock add-on. A theme can set "home_weather": true.
+         app_content: over the dock, beside the title, the pictures of what the app with focus lists on the TV: what is half
+         watched in it first. For an app that does not say what that is, the last things played in it on this TV come first
+         (at least 20 seconds each): the launcher writes them down itself, with the notification access that now_playing needs,
+         also without the add-on, and forgets them when this is switched off. Up goes to the pictures, OK opens one and
+         holding it takes one off. A theme can set "app_content": true.
+         continue_watching: a row under the dock with what is half watched in any app, how far it is and what is left of it.
+         Holding OK takes one off. A theme can set "continue_watching": true. -->
+    <bool name="home_weather">false</bool>
+    <bool name="app_content">false</bool>
+    <bool name="continue_watching">false</bool>
+    <!-- With cool_glass and advanced_effects, the light in an app's own colour behind the one with focus. A theme can set
+         "focus_halo": false; so can "Look of Home", on the TV. -->
+    <bool name="focus_halo">true</bool>
+    <!-- How round the tiles are, and the dock and the highlight with them: round (as designed), soft or square. A theme can
+         set "tile_corners": "soft"; so can "Look of Home", on the TV. -->
+    <string name="tile_corners" translatable="false">round</string>
+    <!-- The Floating Clock add-on comes out from behind the mountains, or the Earth, of the pictures whose horizon a theme
+         gives in "wallpaper_horizons" (themes/README.md); over the others it stays in front. A theme can set
+         "clock_depth": true. -->
+    <bool name="clock_depth">false</bool>
+    <!-- Lets a phone be the TV's remote and keyboard, through the Add wallpapers add-on: a button for the quick panel
+         ("Phone remote") shows a code for the phone's camera. The key helper makes the presses, which takes Android 13, and
+         only an add-on signed with this launcher's key may ask for them. A theme can set "phone_remote": true. -->
+    <bool name="phone_remote">false</bool>
+    <!-- With cool_glass, the volume as a glass bar at the right of the screen, over any app. The key helper (HomeKeyService)
+         draws it, over the bar that Android shows by itself and in its place: no app can stop that one. For a TV whose own
+         bar is at the right too, as Android TV's is; elsewhere both would be seen. A theme can set "volume_bar": true. -->
+    <bool name="volume_bar">false</bool>
     <!-- The clock screensaver (Home idle clock and the system screensaver) over Home's wallpaper instead of black with
          a coloured glow. The clock still moves every minute. Can also be set with "clock_wallpaper" in a theme. -->
     <bool name="clock_wallpaper">false</bool>

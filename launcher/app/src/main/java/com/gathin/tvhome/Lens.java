@@ -34,6 +34,8 @@ final class Lens {
 
     int[] pixels(int w, int h) {
         int[] out = new int[w * h];
+        // The glass's own slate, near black and light, or the wallpaper's (Tone).
+        int slate = Tone.of(0xFF1E3248), foot = Tone.of(0xFF0B1423), bright = Tone.of(0xFFEAF6FF);
         float halfW = width / 2, halfH = height / 2, rim = Math.min(RIM * dp, Math.min(halfW, halfH) * 0.8f), bend = BEND * dp;
         for (int j = 0; j < h; j++) {
             float y = (j + 0.5f) * height / h - halfH;
@@ -65,11 +67,11 @@ final class Lens {
                 int behind = sample(left + halfW + x + nx * push, top + halfH + y + ny * push);
                 // The tint: from slate at the top to near black at the foot, thinner under the rim.
                 float over = Fluid.mix(0.55f, 0.72f, down) * (1f - 0.5f * curve);
-                int shade = SwitchDrawable.blend(0xFF1E3248, 0xFF0B1423, down);
+                int shade = SwitchDrawable.blend(slate, foot, down);
                 int p = SwitchDrawable.blend(behind, shade, over);
                 float facing = -(nx * 0.55f + ny * 0.83f);
                 float light = curve * t * (facing > 0 ? 0.30f * facing * facing : 0.16f * facing * facing) + 0.035f * (1f - down);
-                p = SwitchDrawable.blend(p, 0xFFEAF6FF, light);
+                p = SwitchDrawable.blend(p, bright, light);
                 out[j * w + i] = 0xFF000000 | p & 0xFFFFFF;
             }
         }

@@ -6,4 +6,15 @@
     <string name="same_network">El teléfono tiene que estar en el mismo Wi-Fi que la tele.\nDesde un PC, abre %1$s</string>
     <string name="no_network">La tele no está conectada a tu red. Conéctala al Wi-Fi y vuelve a abrir esta pantalla.</string>
     <string name="keep">Guardar en la tele (%d)</string>
+    <string name="for_one">Imagen para %s</string>
+    <string name="step_choose_one">Elige una foto y envíala.</string>
+    <string name="step_use">Aparece aquí. Pulsa OK para usarla.</string>
+    <string name="use">Usarla</string>
+    <string name="remote">Mando en el móvil</string>
+    <string name="remote_keep">Esa página es el mando. Guárdala en el teléfono: funciona siempre que esto esté encendido.</string>
+    <string name="remote_address">Sigue encendido al salir de esta pantalla, hasta que apagues la tele o nadie lo use en media hora.\nEl teléfono tiene que estar en el mismo Wi-Fi. Desde un PC, abre %1$s</string>
+    <string name="remote_cannot">El launcher aún no puede pulsar los botones. Enciende «Mando en el móvil» en los ajustes del launcher, General. Necesita su ayudante del mando y Android 13 o posterior.</string>
+    <string name="remote_done">Listo</string>
+    <string name="remote_off">Apagarlo</string>
+    <string name="remote_another">Código nuevo</string>
 </resources>

@@ -67,10 +67,14 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         void onLibraryUp();
         /** A tile whose launch_actions entry is "input:<id>": switch to that TV input instead of opening an app. */
         void onOpenInput(String inputId);
+        /** The focused tile turns, in degrees about its own middle (TileMotion, tile_tilt). */
+        void onTileTilt(View card, float aboutX, float aboutY);
+        /** OK on a folder. */
+        void onFolderOpened(int position, View card);
     }
 
     static final class Entry {
-        static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3;
+        static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3, FOLDER = 4;
 
         final int kind;
         final String label;
@@ -80,8 +84,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final Drawable icon;
         /** Text under the tile when it is focused in the grid: the label, plus the caption for a card. */
         final String name;
+        /** The label it has without the name given to it on this TV (AppNames). */
+        String own;
         /** Ambient glow colour; 0 until sampled from the banner, or the card's accent from the start. */
         int ambient;
+        /** The apps of a folder (Folders), in its order; null for anything else. */
+        List<Entry> inside;
         /** uniform_tiles card fill, top and bottom colour; null until sampled from the icon. */
         int[] backdrop;
 
@@ -97,6 +105,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             this.banner = banner;
             this.icon = icon;
             this.name = caption == null ? label : label + " \u00B7 " + caption;
+            own = label;
             this.ambient = accent;
         }
     }
@@ -225,6 +234,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final boolean alignLibrary;
     /** cool_glass with advanced_effects: the tiles move on springs (TileMotion) and apps open out of them. */
     private final boolean fluid;
+    /** With fluid: the focused tile also turns a little the way focus came in (config.xml, tile_tilt). */
+    private final boolean tilt;
     /** Pixels a side that an app's glow is picked from: 32, or with cool_glass the 12 its colours were chosen at. */
     private final int glowSamples;
     private int cameFrom;
@@ -261,6 +272,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.appBanners = cfg.appBanners;
         this.uniformTiles = cfg.uniformTiles;
         this.fluid = cfg.coolGlass && advancedEffects && !reducedMotion;
+        this.tilt = fluid && cfg.extras.tileTilt;
         this.glowSamples = cfg.coolGlass ? 12 : 32;
         this.alignLibrary = cfg.coolGlass && !cfg.singleRow && !ctx.getResources().getBoolean(R.bool.rtl_app_grid);
         // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
@@ -301,6 +313,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         Map<String, Cards.Card> cardByPkg = new HashMap<>();
         for (Cards.Card c : cards) cardByPkg.put(c.pkg, c);
         List<Entry> fresh = new ArrayList<>();
+        AppPictures pictures = new AppPictures(ctx);
         // Some system apps declare two leanback entry points under one name (Sony's Timers & Clock on the
         // BRAVIA VU31), which would show as two identical tiles: keep the first per package and label.
         Set<String> seen = new HashSet<>();
@@ -314,24 +327,26 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (card != null && !card.component.equals(component)) continue;   // the card stands in for this tile
             // Same cleaner as the card prompt: an app label with a bidi override or line separator must not
             // redraw the tile name as something else (#117).
-            String label = card != null ? card.label : Cards.cleanLabel(
+            String own = card != null ? card.label : Cards.cleanLabel(
                     appLabels.containsKey(pkg) ? appLabels.get(pkg) : String.valueOf(ri.loadLabel(pm)), pkg);
+            String label = AppNames.of(ctx, pkg, own);
             if (!seen.add(pkg + '\n' + label)) continue;
-            Drawable banner = null;
+            Drawable banner = pictures.of(pkg);
+            if (banner == null && pictures.icon(pkg)) banner = iconBanner(ri.loadIcon(pm));
             // uniform_tiles draws the icon, so an app's banner is never loaded. A module card keeps its banner.
-            if (!(uniformTiles && card == null)) {
+            if (banner == null && !(uniformTiles && card == null)) {
                 banner = bundledBanner(appBanners.get(pkg));
                 if (banner == null) banner = iconTiles.contains(pkg) ? iconBanner(ri.loadIcon(pm)) : loadBanner(pm, ri);
             }
             // The icon is only drawn (and sampled for the glow) when there is no banner, so a tile with a
             // banner skips loading and decoding it.
             Drawable icon = banner == null ? ri.loadIcon(pm) : null;
-            if (card != null) {
-                fresh.add(new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent));
-            } else {
-                fresh.add(new Entry(label, component, banner, icon));
-            }
+            Entry entry = card != null ? new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent)
+                    : new Entry(label, component, banner, icon);
+            entry.own = own;
+            fresh.add(entry);
         }
+        gather(fresh);
         Collections.sort(fresh, (a, b) -> {
             // The owner's own order first; tiles it does not know (new installs) follow by the rule below.
             int saved = Order.compare(savedRanks, a.component.flattenToShortString(), b.component.flattenToShortString());
@@ -364,6 +379,35 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         items.clear();
         items.addAll(fresh);
         notifyDataSetChanged();
+    }
+
+    /** Puts the apps of each folder behind its tile. A folder none of whose apps is here has none. */
+    private void gather(List<Entry> apps) {
+        for (Folders.Folder folder : Folders.load(ctx)) {
+            List<Entry> inside = new ArrayList<>();
+            for (String pkg : folder.apps) for (Entry e : apps) if (e.pkg.equals(pkg)) inside.add(e);
+            if (inside.isEmpty()) continue;
+            apps.removeAll(inside);
+            List<Drawable> pictures = new ArrayList<>();
+            for (Entry e : inside) pictures.add(e.banner != null ? e.banner : e.icon);
+            Entry tile = new Entry(Entry.FOLDER, folder.name, folder.component(ctx), Folders.tile(ctx, pictures), null, null, 0);
+            tile.inside = inside;
+            apps.add(tile);
+        }
+    }
+
+    /** The packages in the folder at a position; null when it is not one. */
+    List<String> insideAt(int position) {
+        if (position < 0 || position >= items.size() || items.get(position).inside == null) return null;
+        List<String> out = new ArrayList<>();
+        for (Entry e : items.get(position).inside) if (!out.contains(e.pkg)) out.add(e.pkg);   // an app may have two tiles
+        return out;
+    }
+
+    /** The key and the name an app of a folder has when it stands by itself, or null for one that is not here. */
+    String[] insideOf(int position, String pkg) {
+        for (Entry e : items.get(position).inside) if (e.pkg.equals(pkg)) return new String[] {e.component.flattenToShortString(), e.label};
+        return null;
     }
 
     /** icon_tiles: the app's icon centred on a dark banner-shaped tile, for apps whose own banner crops badly. */
@@ -432,6 +476,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 lp.setMarginStart(Math.max(0, (room / dockSize - tile) / 2));
                 button.setLayoutParams(lp);
             }
+            if (Tone.inForce() != null) Tone.wash(button);
             button.setOnClickListener(v -> listener.onLibraryRequested());
             button.setOnFocusChangeListener((v, focused) -> { if (focused) listener.onLibraryFocused(); });
             button.setOnKeyListener((v, key, event) -> {
@@ -485,7 +530,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         Holder holder = new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot);
         if (fluid) {
-            holder.motion = new TileMotion(holder);
+            holder.motion = new TileMotion(holder, tilt ? listener : null);
             holder.way = this::way;
         }
         return holder;
@@ -527,7 +572,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (h.motion != null) h.motion.jump(focused);
         // A fully opaque banner covers the whole card (centerCrop), so the card's own fill under it is drawn for
         // nothing on every frame; keep it under banners with transparent parts and under icon tiles.
-        h.card.setBackground(e.banner != null && e.banner.getOpacity() == PixelFormat.OPAQUE ? null : h.cardBackground);
+        h.card.setBackground(e.inside != null || e.banner != null && e.banner.getOpacity() == PixelFormat.OPAQUE ? null : h.cardBackground);
         if (uniformTiles && e.banner == null) {
             if (e.backdrop == null) e.backdrop = backdrop(e.icon, ambientColorAt(position));
             h.card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, e.backdrop));
@@ -595,6 +640,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Opens the tile's activity by explicit component, with no extras: a card can name nothing else. */
     @SuppressWarnings("deprecation")
     private void launch(Entry e, View card) {
+        if (e.kind == Entry.FOLDER) {
+            listener.onFolderOpened(positionOf(e.component.flattenToShortString()), card);
+            return;
+        }
         if (e.kind == Entry.HOME_SETTINGS) {
             ctx.startActivity(new Intent(ctx, HomeSettingsActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -630,6 +679,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 ((Activity) ctx).overridePendingTransition(R.anim.app_open_enter, R.anim.app_open_exit);
             }
             ctx.startActivity(i, opts);
+            Sounds.open();
             if (cinematic) LastOpened.record(ctx, e.pkg);
         } catch (Exception ex) {
             Toast.makeText(ctx, ctx.getString(R.string.cant_open, e.label), Toast.LENGTH_SHORT).show();
@@ -648,7 +698,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     @Override public int getItemViewType(int position) { return isLibraryAt(position) ? 1 : 0; }
 
     boolean containsPackage(String pkg) {
-        for (Entry entry : items) if (entry.pkg.equals(pkg)) return true;
+        for (Entry entry : items) {
+            if (entry.pkg.equals(pkg)) return true;
+            if (entry.inside != null) for (Entry e : entry.inside) if (e.pkg.equals(pkg)) return true;
+        }
         return false;
     }
 
@@ -738,6 +791,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return position >= 0 && position < items.size() ? items.get(position).label : "";
     }
 
+    /** The app's name without the one given to it on this TV. */
+    String ownLabelAt(int position) {
+        return position >= 0 && position < items.size() ? items.get(position).own : "";
+    }
+
     String packageAt(int position) {
         return position >= 0 && position < items.size() ? items.get(position).pkg : null;
     }
@@ -747,6 +805,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (position < 0 || position >= items.size()) return null;
         Entry e = items.get(position);
         return e.banner != null ? e.banner : e.icon;
+    }
+
+    /** The banner of an app that is on Home; null for the others and for one drawn from its icon. */
+    Drawable artworkOf(String pkg) {
+        for (Entry entry : items) {
+            if (entry.pkg.equals(pkg) && entry.banner != null) return entry.banner;
+            if (entry.inside != null) for (Entry e : entry.inside) if (e.pkg.equals(pkg) && e.banner != null) return e.banner;
+        }
+        return null;
     }
 
     float focusScale() {
@@ -771,7 +838,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      * The colour covering most of an icon, for a card that should read as that app: a small saturated badge
      * (a red "new" corner on a blue icon) must not win, as it can with {@link #vividColor}. Grey if none.
      */
-    private static int dominantColor(Drawable live, int vividSamples) {
+    static int dominantColor(Drawable live, int vividSamples) {
         if (live == null) return 0xFF6E6E73;
         Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
         Rect saved = new Rect(d.getBounds());
@@ -974,9 +1041,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return Color.HSVToColor(hsv);
     }
 
+    /** tile_corners: how round the tiles are, for all that goes round one too; Home sets it. */
+    static float roundness = 1f;
+
     /** Corner radius for a tile of this width: 16dp at the design width, proportionally less when smaller. */
     static float cornerRadius(int tileWidthPx, float density) {
-        return 16f * density * Math.min(1f, tileWidthPx / (DESIGN_W_DP * density));
+        return 16f * roundness * density * Math.min(1f, tileWidthPx / (DESIGN_W_DP * density));
     }
 
     static final class Holder extends RecyclerView.ViewHolder {

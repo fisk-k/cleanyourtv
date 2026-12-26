@@ -39,6 +39,8 @@ final class Glider extends Drawable implements Drawable.Callback {
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix span = new Matrix();
     private int shaded;
+    /** The wallpaper's tone the highlight was made in. */
+    private Tone toned;
     private final float[] edges = new float[4];   // left, top, right, bottom
     private final SpringAnimation[] springs = new SpringAnimation[4];
     private final RectF now = new RectF(), other = new RectF();
@@ -93,7 +95,7 @@ final class Glider extends Drawable implements Drawable.Callback {
         float dp = list.getResources().getDisplayMetrics().density;
         over.ring.setStyle(Paint.Style.STROKE);
         over.ring.setStrokeWidth(3 * dp);
-        over.ring.setColor(0xFF5BB1E6);
+        over.ring.setColor(Tone.of(0xFF5BB1E6));
         return over;
     }
 
@@ -238,11 +240,12 @@ final class Glider extends Drawable implements Drawable.Callback {
         if (base != null) base.draw(canvas);
         if (shown <= 0f) return;
         now.set(edges[0], edges[1] - scroll, edges[2], edges[3] - scroll);
-        if (color != shaded) {
+        if (color != shaded || toned != Tone.inForce()) {
             shaded = color;
+            toned = Tone.inForce();
             // Lit from above: white at the top, its own colour in the middle, a little of the blue behind at the foot.
-            fill.setShader(new LinearGradient(0, 0, 0, 1, new int[] {SwitchDrawable.blend(color, 0xFFFFFFFF, color == ICE ? 1f : 0.2f),
-                    color, SwitchDrawable.blend(color, 0xFF9FD3F0, color == ICE ? 0.32f : 0f)}, new float[] {0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+            fill.setShader(new LinearGradient(0, 0, 0, 1, Tone.of(new int[] {SwitchDrawable.blend(color, 0xFFFFFFFF, color == ICE ? 1f : 0.2f),
+                    color, SwitchDrawable.blend(color, 0xFF9FD3F0, color == ICE ? 0.32f : 0f)}), new float[] {0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
         }
         span.setScale(1f, Math.max(1f, now.height()));
         span.postTranslate(0f, now.top);

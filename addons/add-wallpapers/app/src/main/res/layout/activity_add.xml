@@ -29,7 +29,7 @@
             android:clipChildren="false"
             android:orientation="vertical">
 
-            <TextView style="@style/Words" android:tag="light" android:fontFamily="sans-serif-light" android:letterSpacing="-0.02"
+            <TextView android:id="@+id/title" style="@style/Words" android:tag="light" android:fontFamily="sans-serif-light" android:letterSpacing="-0.02"
                 android:text="@string/app_name" android:textSize="38sp" />
 
             <LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -40,11 +40,11 @@
                 </LinearLayout>
                 <LinearLayout style="@style/Step">
                     <TextView android:id="@+id/step2" style="@style/Number" android:tag="medium" android:text="2" />
-                    <TextView style="@style/Words" android:tag="regular" android:text="@string/step_choose" />
+                    <TextView android:id="@+id/choose" style="@style/Words" android:tag="regular" android:text="@string/step_choose" />
                 </LinearLayout>
                 <LinearLayout style="@style/Step">
                     <TextView android:id="@+id/step3" style="@style/Number" android:tag="medium" android:text="3" />
-                    <TextView style="@style/Words" android:tag="regular" android:text="@string/step_keep" />
+                    <TextView android:id="@+id/use" style="@style/Words" android:tag="regular" android:text="@string/step_keep" />
                 </LinearLayout>
             </LinearLayout>
 

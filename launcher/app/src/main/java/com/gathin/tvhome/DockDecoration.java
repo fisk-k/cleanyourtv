@@ -32,7 +32,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     private float shaderHeight = Float.NaN, shaderTop = Float.NaN;
     private final Matrix glassOffset = new Matrix();
     /** Draw the band and its edge (config.xml dock_band); false leaves the tiles floating on the wallpaper. */
-    private final boolean bandVisible;
+    private boolean bandVisible;
     /** single_row: the tiles after the dock share its row, so they take the same offsets to stay level with it. */
     private final boolean singleRow;
     /** dock_band_all: in a single row, the band runs behind every app instead of the dock apps only. */
@@ -63,7 +63,25 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         band.setColor(translucent ? 0x8C121014 : (Math.round(opacity * 2.55f) << 24) | 0x141416);
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(density);
-        edge.setColor(lightGlass ? (coolGlass ? 0x666F93AB : 0x38FFFFFF) : translucent ? 0x26FFFFFF : 0x1FFFFFFF);
+        edge.setColor(lightGlass ? (coolGlass ? Tone.of(0x666F93AB) : 0x38FFFFFF) : translucent ? 0x26FFFFFF : 0x1FFFFFFF);
+    }
+
+    /** Room under the dock, in pixels, for a row that is not one of the grid's own (HomeContent). */
+    private int roomBelow;
+
+    void setRoomBelow(int px) {
+        roomBelow = px;
+    }
+
+    void showBand(boolean on) {
+        bandVisible = on;
+    }
+
+    /** The wallpaper's tone has changed: the band's glass is made again the next time it is drawn. */
+    void retone() {
+        if (!lightGlass || !coolGlass) return;
+        edge.setColor(Tone.of(0x666F93AB));
+        shaderHeight = Float.NaN;
     }
 
     /** Concentric corners: the band's radius is the tiles' radius plus the band's padding around them. */
@@ -86,7 +104,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         int pos = parent.getChildAdapterPosition(view);
         if (pos >= 0 && (singleRow || pos < dockSize)) {
             outRect.top = (int) (6 * density);
-            outRect.bottom = (int) (12 * density);
+            outRect.bottom = (int) (12 * density) + roomBelow;
         }
     }
 
@@ -149,8 +167,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             if (rect.height() != shaderHeight) {
                 shaderHeight = rect.height();
                 // The pills' glass (pill_bg: white, 18% fading to 8%), a little fainter over this much larger area.
-                band.setShader(new LinearGradient(0, 0, 0, shaderHeight, coolGlass ? 0x657894A8 : 0x24FFFFFF,
-                        coolGlass ? 0x8A132032 : 0x0DFFFFFF, Shader.TileMode.CLAMP));
+                band.setShader(new LinearGradient(0, 0, 0, shaderHeight, coolGlass ? Tone.of(0x657894A8) : 0x24FFFFFF,
+                        coolGlass ? Tone.of(0x8A132032) : 0x0DFFFFFF, Shader.TileMode.CLAMP));
             }
             shaderTop = rect.top;
             glassOffset.setTranslate(0, shaderTop);

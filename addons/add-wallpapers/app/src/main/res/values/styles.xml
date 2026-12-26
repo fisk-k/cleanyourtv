@@ -34,4 +34,17 @@
         <item name="android:textColor">@color/number</item>
         <item name="android:textSize">17sp</item>
     </style>
+    <style name="Choice" parent="Words">
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:background">@drawable/choice</item>
+        <item name="android:clickable">true</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingVertical">11dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/choice</item>
+        <item name="android:textSize">17sp</item>
+    </style>
 </resources>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12243a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TV remote</title>
+<style>
+:root { --ice: #f0faff; --soft: #c6d8e6; --edge: #ffffff40; --rose: #ffb4b4; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { height: 100%; background: #0c1725; }
+body { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; max-width: 440px; margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom)); color: var(--ice);
+  font: 17px/1.3 system-ui, sans-serif; background: radial-gradient(120% 60% at 50% 0, #21405f, #0c1725 72%); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; border: 0; background: none; touch-action: none; }
+svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.top p { color: var(--soft); font-size: 15px; } .top p.bad { color: var(--rose); }
+.glass { background: linear-gradient(#ffffff38, #ffffff1a); box-shadow: inset 0 0 0 1px var(--edge), 0 12px 30px #0005; border-radius: 26px; }
+.glass:active, .glass.on { background: linear-gradient(#ffffff70, #ffffff40); }
+.round { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
+.pad { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
+.pad:active { background: linear-gradient(#ffffff38, #ffffff1a); }
+.pad button { position: absolute; display: grid; place-items: center; }
+.pad .up { inset: 0 25% 66%; } .pad .down { inset: 66% 25% 0; } .pad .left { inset: 25% 66% 25% 0; } .pad .right { inset: 25% 0 25% 66%; }
+.pad .on svg { transform: scale(1.35); }
+.pad .ok { inset: 33%; border-radius: 50%; background: var(--ice); color: #18202b; font-weight: 600; font-size: 20px; }
+.pad .ok.on { background: #bfe3f8; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.row button { height: 62px; display: grid; place-items: center; border-radius: 20px; }
+.write { display: flex; gap: 10px; }
+.write input { flex: 1; min-width: 0; height: 54px; padding: 0 18px; border: 0; border-radius: 18px; font: inherit; color: var(--ice); background: #ffffff1f; box-shadow: inset 0 0 0 1px var(--edge); outline: none; user-select: text; -webkit-user-select: text; }
+.write input:focus { box-shadow: inset 0 0 0 2px var(--ice); } .write input::placeholder { color: #f0faff80; }
+.write button { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div class="top"><p id="say"></p><button class="glass round" data-b="off" data-once id="off"><svg viewBox="0 0 24 24"><path d="M12 3.5v8M7 6.6a7.6 7.6 0 1 0 10 0"/></svg></button></div>
+<div class="glass pad">
+  <button class="up" data-b="up"><svg viewBox="0 0 24 24"><path d="M5.5 15l6.5-6.5L18.5 15"/></svg></button>
+  <button class="left" data-b="left"><svg viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg></button>
+  <button class="ok" data-b="ok" data-once>OK</button>
+  <button class="right" data-b="right"><svg viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
+  <button class="down" data-b="down"><svg viewBox="0 0 24 24"><path d="M5.5 9l6.5 6.5L18.5 9"/></svg></button>
+</div>
+<div class="row">
+  <button class="glass" data-b="back" data-once><svg viewBox="0 0 24 24"><path d="M9.5 6L4 11.5 9.5 17M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/></svg></button>
+  <button class="glass" data-b="home" data-once><svg viewBox="0 0 24 24"><path d="M4 11.5L12 4.5l8 7M6.5 10v9h11v-9"/></svg></button>
+  <button class="glass" data-b="play" data-once><svg viewBox="0 0 24 24"><path d="M5 6v12l8-6zM16.5 6.5v11M20 6.5v11"/></svg></button>
+</div>
+<div class="row">
+  <button class="glass" data-b="softer"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 12h5"/></svg></button>
+  <button class="glass" data-b="mute" data-once><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <button class="glass" data-b="louder"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 12h5M18.5 9.5v5"/></svg></button>
+</div>
+<form class="write" id="form"><input id="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="glass" type="button" data-b="erase" id="erase"><svg viewBox="0 0 24 24"><path d="M9 6h11v12H9L3.5 12zM12 9.5l5 5M17 9.5l-5 5"/></svg></button></form>
+<script>
+'use strict';
+const T = /^es/i.test(navigator.language || '') ? {
+  title: 'Mando de la tele', gone: 'La tele no contesta. Enciende «Mando en el móvil» en ella.', cannot: 'La tele no ha podido hacerlo.', field: 'No hay dónde escribir en la tele.',
+  write: 'Escribir en la tele', names: { up: 'Arriba', down: 'Abajo', left: 'Izquierda', right: 'Derecha', ok: 'OK', back: 'Atrás', home: 'Inicio', play: 'Reproducir o pausar', softer: 'Bajar el volumen', louder: 'Subir el volumen', mute: 'Silenciar', off: 'Apagar la tele', erase: 'Borrar' }
+} : {
+  title: 'TV remote', gone: 'The TV does not answer. Switch on Phone remote on it.', cannot: 'The TV could not do it.', field: 'There is nowhere to write on the TV.',
+  write: 'Write on the TV', names: { up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'OK', back: 'Back', home: 'Home', play: 'Play or pause', softer: 'Volume down', louder: 'Volume up', mute: 'Mute', off: 'Turn the TV off', erase: 'Delete' }
+};
+const $ = id => document.getElementById(id), base = location.pathname.replace(/\/+$/, '');
+document.documentElement.lang = T.names.back === 'Atrás' ? 'es' : 'en';
+document.title = T.title; $('text').placeholder = T.write; $('text').setAttribute('aria-label', T.write);
+
+const say = (text, bad) => { $('say').textContent = text; $('say').className = bad ? 'bad' : ''; };
+say(T.title);
+
+// One thing after another, as they were pressed; while a button is held, presses that would pile up are left out.
+let last = Promise.resolve(), waiting = 0;
+function ask(path, body, wrong) {
+  waiting++;
+  last = last.then(async () => {
+    try {
+      const answer = await fetch(base + path, { method: 'POST', body });
+      if (answer.ok) say(T.title); else say(wrong || T.cannot, true);
+    } catch { say(T.gone, true); }
+    waiting--;
+  });
+}
+const press = button => button === 'erase' ? erase() : ask('/press?button=' + button);
+
+for (const el of document.querySelectorAll('[data-b]')) {
+  const button = el.dataset.b; let wait, again;
+  el.setAttribute('aria-label', T.names[button]);
+  const end = () => { clearTimeout(wait); clearInterval(again); el.classList.remove('on'); };
+  el.onpointerdown = event => {
+    event.preventDefault();
+    el.setPointerCapture(event.pointerId);
+    el.classList.add('on');
+    if (navigator.vibrate) navigator.vibrate(8);
+    press(button);
+    if ('once' in el.dataset) return;
+    wait = setTimeout(() => { again = setInterval(() => { if (waiting < 2) press(button); }, 110); }, 380);
+  };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = end;
+  el.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); press(button); } };
+}
+
+// What is written here is written there as it changes: the letters that are not the same any more go, and the new ones come.
+let there = '';
+function write(now) {
+  const was = [...there], next = [...now]; let same = 0;
+  while (same < was.length && was[same] === next[same]) same++;
+  const gone = was.slice(same).join('').length;
+  there = now;
+  ask('/write?erase=' + gone, next.slice(same).join(''), T.field);
+}
+$('text').oninput = () => write($('text').value);
+function erase() {
+  if (there) { $('text').value = [...there].slice(0, -1).join(''); write($('text').value); }
+  else ask('/write?erase=1', '', T.field);
+}
+$('form').onsubmit = event => { event.preventDefault(); ask('/press?button=enter', undefined, T.field); $('text').value = there = ''; $('text').blur(); };
+
+// The computer's keys, when the page is open on one.
+addEventListener('keydown', event => {
+  if (event.target.id === 'text' || event.ctrlKey || event.metaKey || event.altKey) return;
+  const button = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'back', Backspace: 'back', Home: 'home', ' ': 'play' }[event.key];
+  if (button && !(event.target.dataset && event.target.dataset.b)) { event.preventDefault(); if (!event.repeat || waiting < 2) press(button); }
+});
+addEventListener('contextmenu', event => { if (event.target.id !== 'text') event.preventDefault(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- The text and the APKs of the latest version, from one address on GitHub (build.gradle, RELEASES). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- To hand those APKs to Android, which asks before it puts each one in. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- What it can bring up to date, when it is signed with this app's own key. -->
+    <queries>
+        <package android:name="com.gathin.tvhome" />
+        <package android:name="io.github.fiskk.addwallpapers" />
+        <package android:name="io.github.fiskk.homefeed" />
+        <package android:name="io.github.shiruiliu.floatingclock" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:icon="@drawable/icon"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false">
+
+        <!-- Answers only an app signed with the same key, the launcher: whether there is a new version. -->
+        <provider
+            android:name=".StateProvider"
+            android:authorities="io.github.fiskk.updates"
+            android:exported="true" />
+
+        <!-- From the quick panel when there is one, and from Launcher settings, General, at any time. -->
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:theme="@style/Theme.Update">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.action.UPDATES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

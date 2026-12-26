@@ -26,7 +26,7 @@ final class GlassDialog {
             ((TextView) message).setLineSpacing(0, 1.15f);
         }
         float dp = context.getResources().getDisplayMetrics().density;
-        for (int which : new int[] {DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE}) {
+        for (int which : new int[] {DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL}) {
             Button button = dialog.getButton(which);
             if (button == null) continue;
             button.setTypeface(medium);
@@ -35,6 +35,7 @@ final class GlassDialog {
             button.setLetterSpacing(0);
             button.setTextColor(context.getColorStateList(R.color.quick_ink));
             button.setBackgroundResource(R.drawable.settings_nav_bg);
+            Tone.wash(button);
             button.setDefaultFocusHighlightEnabled(false);
             button.setStateListAnimator(null);
             button.setPadding(Math.round(18 * dp), 0, Math.round(18 * dp), 0);

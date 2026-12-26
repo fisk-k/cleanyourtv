@@ -23,8 +23,10 @@ import java.io.File;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -72,6 +74,21 @@ final class WallpaperPlayer {
     private boolean captionAway;
     /** wallpaper_moods: the collection's groups by time of day; empty rotates through all of it. */
     private final Map<String, Set<String>> moods;
+    /** wallpaper_by_light: which pictures go first at each time of day, once they have been measured (WallpaperLight). */
+    private final boolean byLight;
+    private Map<String, Set<String>> light;
+    /** wallpaper_tint: the tone of each picture decoded so far, null for a grey one, and what Home does about a new one. */
+    private final boolean tint;
+    private final Map<String, Tone> tones = Collections.synchronizedMap(new HashMap<>());
+    private Runnable onTone;
+    /** The pictures shown before this one, the last one first, for step(-1). */
+    private final ArrayDeque<String> before = new ArrayDeque<>();
+    private static final int REMEMBERED = 30;
+    private boolean goingBack;
+    /** Chosen with step(): it stays its whole turn, also outside the time of day's group. */
+    private boolean kept;
+    /** home_idle_picture_seconds: the picture by itself, over everything on Home; null while Home is there. */
+    private FrameLayout alone;
     /** config.xml latitude and longitude for the sun's times, and today's {sunrise, sunset} once worked out. */
     private final String latitude, longitude;
     private LocalDate sunDay;
@@ -90,9 +107,13 @@ final class WallpaperPlayer {
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
         order = config.wallpaperOrder;
         preferences = context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE);
+        byLight = config.extras.wallpaperByLight && config.wallpaperMoods.isEmpty() && files.size() >= WallpaperMood.ALL.length;
+        light = byLight ? WallpaperLight.groups(context, files) : Collections.emptyMap();
         moods = config.wallpaperMoods;
         latitude = moods.isEmpty() ? "" : context.getString(R.string.latitude);
         longitude = moods.isEmpty() ? "" : context.getString(R.string.longitude);
+        tint = config.extras.wallpaperTint && config.coolGlass && config.wallpaperEnabled && !files.isEmpty();
+        if (!tint) Tone.use(null);
         // Playback state belongs to one collection. Changing the collection starts from its first
         // picture instead of resuming a filename that belonged to the previous one.
         String collection = collectionKey(files);
@@ -138,15 +159,14 @@ final class WallpaperPlayer {
         String previous = preferences.getString("image", "");
         List<File> playable = playable();
         File first = WallpaperRotation.find(playable, previous);
-        if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
+        if (first == null) first = next(playable, previous);
         while (first != null) {
-            Bitmap bitmap = decode(first);
+            Bitmap bitmap = decode(first, true);
             if (bitmap != null) {
                 show(bitmap, false);
                 // The picture covers the whole screen: the root's plain colour under it is overdraw.
                 root.setBackground(null);
-                displayed = first.getName();
-                showCaption(false);
+                shown(first.getName(), false);
                 if (!displayed.equals(previous)) {
                     preferences.edit().putString("image", displayed)
                             .putLong("changed", System.currentTimeMillis()).apply();
@@ -155,13 +175,27 @@ final class WallpaperPlayer {
             }
             files.remove(first);   // unreadable or over 4K: try another, or keep the plain colour
             playable = playable();
-            first = WallpaperRotation.pick(playable, previous, order, random);
+            first = next(playable, previous);
         }
     }
 
     void start() {
         active = true;
+        if (byLight && light.isEmpty() && !closed) {
+            Context context = root.getContext().getApplicationContext();
+            List<File> pictures = new ArrayList<>(files);
+            decoder.execute(() -> {
+                WallpaperLight.measure(context, pictures);
+                Map<String, Set<String>> groups = WallpaperLight.groups(context, pictures);
+                root.post(() -> light = groups);
+            });
+        }
         update();
+    }
+
+    /** {@code then} runs whenever another tone comes into force (Tone). */
+    void onTone(Runnable then) {
+        onTone = then;
     }
 
     void stop() {
@@ -196,6 +230,7 @@ final class WallpaperPlayer {
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
     void releaseForMemoryPressure() {
+        endAlone(false);
         if (current == null) return;
         endFade();
         image.setImageDrawable(null);
@@ -228,37 +263,157 @@ final class WallpaperPlayer {
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();
-        File selected = WallpaperRotation.find(playable, previous);
+        File selected = WallpaperRotation.find(kept ? files : playable, previous);
         long changed = preferences.getLong("changed", 0);
         if (selected == null || WallpaperRotation.due(changed, System.currentTimeMillis(), interval)) {
-            selected = WallpaperRotation.pick(playable, previous, order, random);
+            selected = next(playable, previous);
+            kept = false;
         }
         if (selected == null || selected.getName().equals(displayed)) return;
-        File next = selected;
+        load(selected, previous, changed == 0);
+    }
+
+    /** The picture whose turn it is after {@code shown}: every one has its own before any comes back. */
+    private File next(List<File> playable, String shown) {
+        Context context = root.getContext();
+        return WallpaperTurns.next(playable, WallpaperTurns.seen(context), shown, order,
+                light.isEmpty() ? Collections.emptyList() : WallpaperTurns.suited(light, WallpaperMood.now(context)), random);
+    }
+
+    /** Whether there is another picture to go to. */
+    boolean canStep() {
+        return !closed && files.size() > 1;
+    }
+
+    /** Another picture at once: the next one (1), or the one before (-1). Its turn starts again from here. */
+    void step(int way) {
+        if (!canStep() || !active || loading) return;
+        File to = null;
+        if (way > 0) to = next(playable(), displayed);
+        else while (to == null && !before.isEmpty()) to = WallpaperRotation.find(files, before.pop());
+        if (to == null || to.getName().equals(displayed)) return;
+        goingBack = way < 0;
+        kept = true;
+        load(to, displayed, true);
+    }
+
+    /** Decodes a picture in the background and shows it. {@code turn} starts its time from now even if it is the one saved. */
+    private void load(File next, String previous, boolean turn) {
         loading = true;
         decoder.execute(() -> {
-            Bitmap bitmap = decode(next);
+            Bitmap bitmap = decode(next, true);
             root.post(() -> {
                 loading = false;
                 if (closed || !active) {
+                    goingBack = false;
                     if (bitmap != null) bitmap.recycle();
                     return;
                 }
                 if (bitmap == null) {
+                    goingBack = false;
                     files.remove(next);
                     Log.w("TvHome.Wallpaper", "Skipping unreadable image: " + next.getName());
                     update();
                     return;
                 }
                 show(bitmap, !displayed.isEmpty());
-                displayed = next.getName();
-                showCaption(true);
-                if (!displayed.equals(previous) || changed == 0) {
+                shown(next.getName(), true);
+                if (!displayed.equals(previous) || turn) {
                     preferences.edit().putString("image", displayed)
                             .putLong("changed", System.currentTimeMillis()).apply();
                 }
+                if (alone != null) showClear(alone);
             });
         });
+    }
+
+    /** {@code name} is the picture on Home now: its caption, its tone, and its place among those to go back to. */
+    private void shown(String name, boolean fade) {
+        if (!goingBack && !displayed.isEmpty() && !displayed.equals(name)) {
+            before.push(displayed);
+            if (before.size() > REMEMBERED) before.removeLast();
+        }
+        goingBack = false;
+        displayed = name;
+        WallpaperTurns.mark(root.getContext(), playable(), name);
+        showCaption(fade);
+        if (!tint) return;
+        Tone.use(tones.get(name));
+        if (onTone != null) onTone.run();
+    }
+
+    // ---- the picture by itself -----------------------------------------------------------------------
+
+    /** Brings the picture up over Home, clear of the shade that Home's text needs, until {@link #endAlone}. */
+    void showAlone() {
+        if (alone != null || !active || closed || current == null) return;
+        alone = new FrameLayout(root.getContext());
+        alone.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        if (stage != null) {
+            // Exactly over the one behind Home, wherever that has drifted.
+            alone.setTranslationX(stage.getTranslationX());
+            alone.setTranslationY(stage.getTranslationY());
+        }
+        root.addView(alone, new FrameLayout.LayoutParams(width, height, Gravity.CENTER));
+        showClear(alone);
+    }
+
+    private void showClear(FrameLayout over) {
+        File file = WallpaperRotation.find(files, displayed);
+        if (file == null) return;
+        decoder.execute(() -> {
+            Bitmap clear = decode(file, false);
+            root.post(() -> {
+                if (clear == null) return;
+                if (closed || alone != over || !file.getName().equals(displayed)) {
+                    clear.recycle();
+                    return;
+                }
+                ImageView picture = new ImageView(root.getContext());
+                picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                picture.setImageBitmap(clear);
+                picture.setAlpha(0f);
+                over.addView(picture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                Fluid.of(picture, 1400, new android.view.animation.AccelerateDecelerateInterpolator()).alpha(1f).withEndAction(() -> {
+                    while (over.getChildCount() > 0 && over.getChildAt(0) != picture) release(over, 0);
+                }).start();
+            });
+        });
+    }
+
+    /** Takes a picture off {@code over} and frees it once no frame can still be drawing it. */
+    private void release(FrameLayout over, int index) {
+        ImageView gone = (ImageView) over.getChildAt(index);
+        gone.animate().withEndAction(null).cancel();
+        over.removeViewAt(index);
+        android.graphics.drawable.Drawable drawn = gone.getDrawable();
+        gone.setImageDrawable(null);
+        if (drawn instanceof android.graphics.drawable.BitmapDrawable) {
+            root.postDelayed(((android.graphics.drawable.BitmapDrawable) drawn).getBitmap()::recycle, 500);
+        }
+    }
+
+    boolean alone() {
+        return alone != null;
+    }
+
+    /** Whether the picture alone already hides more of Home than it shows. */
+    boolean covers() {
+        for (int i = 0; alone != null && i < alone.getChildCount(); i++) if (alone.getChildAt(i).getAlpha() > 0.5f) return true;
+        return false;
+    }
+
+    /** Gives Home back, through a short fade or at once. */
+    void endAlone(boolean fade) {
+        FrameLayout over = alone;
+        if (over == null) return;
+        alone = null;
+        Runnable gone = () -> {
+            while (over.getChildCount() > 0) release(over, 0);
+            root.removeView(over);
+        };
+        if (fade) Fluid.of(over, 380, Fluid.ARRIVE).alpha(0f).withEndAction(gone).start();
+        else gone.run();
     }
 
     /**
@@ -378,7 +533,8 @@ final class WallpaperPlayer {
         image.postDelayed(old::recycle, 500);
     }
 
-    private Bitmap decode(File file) {
+    /** @param dressed for Home: darkened and with the shade; or the picture just as it is */
+    private Bitmap decode(File file, boolean dressed) {
         try {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
@@ -400,11 +556,12 @@ final class WallpaperPlayer {
             // and the GPU converts the full-screen picture on every frame: ~90% late frames on a MiTV-MOOQ1 (Mali,
             // Android 10) against 0% for the same picture without the profile.
             options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
-            options.inMutable = dimColor != 0 || shade != null;
+            options.inMutable = dressed && (dimColor != 0 || shade != null);
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
-            if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
-            if (shade != null) {
+            if (tint && !tones.containsKey(file.getName())) tones.put(file.getName(), Tone.read(decoded));
+            if (dressed && dimColor != 0) new Canvas(decoded).drawColor(dimColor);
+            if (dressed && shade != null) {
                 shade.setBounds(0, 0, decoded.getWidth(), decoded.getHeight());
                 shade.draw(new Canvas(decoded));
             }

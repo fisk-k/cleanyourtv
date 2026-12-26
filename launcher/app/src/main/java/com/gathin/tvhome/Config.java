@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,11 +58,13 @@ final class Config {
 
     static boolean hasOnTvChoices(SharedPreferences choices) {
         for (String key : ON_TV_KEYS) if (choices.contains(key)) return true;
+        for (String key : Extras.ON_TV_KEYS) if (choices.contains(key)) return true;
         return false;
     }
 
     static SharedPreferences.Editor clearOnTvChoices(SharedPreferences.Editor editor) {
         for (String key : ON_TV_KEYS) editor.remove(key);
+        for (String key : Extras.ON_TV_KEYS) editor.remove(key);
         return editor;
     }
     /**
@@ -77,6 +80,8 @@ final class Config {
     private static final String THEME_REVISION_NAME = "theme_revision";
     private static final String THEME_SIGNATURE_KEY = "theme_signature";
 
+    /** MyGlass's own options; set once, as the rest is read. */
+    Extras extras = Extras.NONE;
     final List<String> dockApps;
     /** Grid apps fill the dock slots dock_apps leaves free (config.xml, fill_dock); on by default, false leaves the slots empty. */
     final boolean fillDock;
@@ -630,6 +635,26 @@ final class Config {
         String glassStyle = res.getString(R.string.glass_style);
         boolean singleRow = res.getBoolean(R.bool.single_row);
         boolean dockBandAll = res.getBoolean(R.bool.dock_band_all);
+        int idlePictureSeconds = res.getInteger(R.integer.home_idle_picture_seconds);
+        boolean wallpaperByLight = res.getBoolean(R.bool.wallpaper_by_light);
+        boolean wallpaperTint = res.getBoolean(R.bool.wallpaper_tint);
+        boolean wallpaperChannelKeys = res.getBoolean(R.bool.wallpaper_channel_keys);
+        boolean statusIcons = res.getBoolean(R.bool.status_icons);
+        boolean tileTilt = res.getBoolean(R.bool.tile_tilt);
+        boolean navSounds = res.getBoolean(R.bool.nav_sounds);
+        boolean panelPower = res.getBoolean(R.bool.panel_power);
+        boolean nowPlaying = res.getBoolean(R.bool.now_playing);
+        boolean panelNotifications = res.getBoolean(R.bool.panel_notifications);
+        boolean recentApps = res.getBoolean(R.bool.recent_apps);
+        boolean homeWeather = res.getBoolean(R.bool.home_weather);
+        boolean appContent = res.getBoolean(R.bool.app_content);
+        boolean continueWatching = res.getBoolean(R.bool.continue_watching);
+        boolean focusHalo = res.getBoolean(R.bool.focus_halo);
+        String tileCorners = res.getString(R.string.tile_corners);
+        boolean clockDepth = res.getBoolean(R.bool.clock_depth);
+        Map<String, String> horizons = new HashMap<>();
+        boolean phoneRemote = res.getBoolean(R.bool.phone_remote);
+        boolean volumeBar = res.getBoolean(R.bool.volume_bar);
         boolean applied = false;
 
         File dir = dir(ctx);
@@ -751,6 +776,30 @@ final class Config {
             clockGlow = bool(json, "clock_glow", clockGlow);
             singleRow = bool(json, "single_row", singleRow);
             dockBandAll = bool(json, "dock_band_all", dockBandAll);
+            idlePictureSeconds = integer(json, "home_idle_picture_seconds", idlePictureSeconds, 0, 600);
+            wallpaperByLight = bool(json, "wallpaper_by_light", wallpaperByLight);
+            wallpaperTint = bool(json, "wallpaper_tint", wallpaperTint);
+            wallpaperChannelKeys = bool(json, "wallpaper_channel_keys", wallpaperChannelKeys);
+            statusIcons = bool(json, "status_icons", statusIcons);
+            tileTilt = bool(json, "tile_tilt", tileTilt);
+            navSounds = bool(json, "nav_sounds", navSounds);
+            panelPower = bool(json, "panel_power", panelPower);
+            nowPlaying = bool(json, "now_playing", nowPlaying);
+            panelNotifications = bool(json, "panel_notifications", panelNotifications);
+            recentApps = bool(json, "recent_apps", recentApps);
+            homeWeather = bool(json, "home_weather", homeWeather);
+            appContent = bool(json, "app_content", appContent);
+            continueWatching = bool(json, "continue_watching", continueWatching);
+            focusHalo = bool(json, "focus_halo", focusHalo);
+            tileCorners = string(json, "tile_corners", tileCorners);
+            clockDepth = bool(json, "clock_depth", clockDepth);
+            phoneRemote = bool(json, "phone_remote", phoneRemote);
+            volumeBar = bool(json, "volume_bar", volumeBar);
+            JSONObject lines = json.optJSONObject("wallpaper_horizons");
+            if (lines != null) for (Iterator<String> names = lines.keys(); names.hasNext(); ) {
+                String name = names.next();
+                horizons.put(name, lines.optString(name));
+            }
             glowStyle = string(json, "glow_style", glowStyle);
             glassStyle = string(json, "glass_style", glassStyle);
         }
@@ -788,6 +837,12 @@ final class Config {
         int dockOpacity = json == null ? 100 : integer(json, "dock_opacity", 100, 30, 100);
         dockOpacity = chosenDockOpacity(choices.getInt(DOCK_OPACITY_KEY, -1), dockOpacity);
         clockFormat = choices.getString(CLOCK_FORMAT_KEY, clockFormat);
+        glassStyle = choices.getString(Extras.GLASS_KEY, glassStyle);
+        cinematicWhiteFocus = choices.getBoolean(Extras.WHITE_KEY, cinematicWhiteFocus);
+        appGlow = choices.getBoolean(Extras.COLOUR_KEY, appGlow);
+        dockBand = choices.getBoolean(Extras.BAND_KEY, dockBand);
+        dockTitle = choices.getBoolean(Extras.TITLE_KEY, dockTitle);
+        cinematicDots = choices.getBoolean(Extras.DOTS_KEY, cinematicDots);
         String wallpaperOrder = json == null ? WallpaperRotation.ORDER_SHUFFLE
                 : string(json, "wallpaper_order", WallpaperRotation.ORDER_SHUFFLE);
         wallpaperOrder = choices.getString(WALLPAPER_ORDER_KEY, wallpaperOrder);
@@ -831,6 +886,9 @@ final class Config {
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, floatingClock, coolGlass, glowSnap,
                 settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel);
+        config.extras = new Extras(choices, idlePictureSeconds, wallpaperByLight, wallpaperTint, wallpaperChannelKeys, statusIcons, tileTilt, navSounds, panelPower,
+                nowPlaying, panelNotifications, recentApps, homeWeather, appContent, continueWatching,
+                focusHalo, tileCorners, clockDepth, horizons, phoneRemote, volumeBar);
         last = new Read(config, stamp);
         return config;
     }

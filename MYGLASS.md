@@ -8,13 +8,17 @@ liquid-glass menus and motion on every screen. It is not affiliated with CleanYo
 [What it adds](#what-it-adds) ·
 [Liquid glass](#liquid-glass) ·
 [Home](#home) ·
+[Beside the app's name](#beside-the-apps-name) ·
 [Tile menu](#tile-menu-and-moving-apps) ·
 [Quick settings panel](#quick-settings-panel) ·
+[Volume](#volume) ·
 [App library](#app-library) ·
 [Launcher settings](#launcher-settings) ·
 [Wallpapers](#wallpapers) ·
 [Your own photos](#your-own-photos) ·
 [Floating clock](#floating-clock) ·
+[A phone as the remote](#a-phone-as-the-remote) ·
+[New versions](#new-versions) ·
 [Motion values](#motion-values) ·
 [Theme keys](#theme-keys) ·
 [Tested on](#tested-on) ·
@@ -31,16 +35,26 @@ Home moves at 58 to 60.
 | Menus and panels | Translucent boxes, without blur | Glass that shows the screen behind it blurred and bends it at the rim |
 | Focus in menus and lists | Each row lights up on its own | One highlight that flows from row to row and from value to value |
 | Home below the dock | The clock and the header stay on screen | They fade out and only the apps are left |
+| Beside the app's name | Nothing | What is half watched in that app, or what was last played in it on this TV |
+| Under the clock | Nothing | The weather, and the song or film an app is playing |
 | Moving an app | Tiles jump to their new place; the hint goes away after a few seconds | Tiles slide to make room; the hint stays until you finish |
-| Quick settings panel | Five rows: TV settings, Display, Network, Apps, Launcher settings | Those, plus the screensaver, the Wi-Fi signal, the TV's inputs, a sleep timer, accessibility and Bluetooth |
+| An app's tile | Its own name and banner | Another name, a picture sent from a phone, or a folder with several apps |
+| Volume | The TV's own bar | A glass bar in its place, over any app |
+| Quick settings panel | Five rows: TV settings, Display, Network, Apps, Launcher settings | Those, plus power, notifications, what is playing, the screensaver, the Wi-Fi signal, the TV's inputs, a sleep timer, accessibility and Bluetooth. Its buttons can be moved and changed |
 | Sleep timer | An [add-on](addons/sleep-timer/) with its own tile | A button in the panel |
 | App library | One row that scrolls sideways | Rows of six, with a tick on every app that is already on Home |
 | Launcher settings | One page | Four pages over the wallpaper, with every value in view |
 | Wallpaper, from the TV | Choosing a picture stops the rotation | Thumbnails, and the interval, the order, the names and the darkening of the rotation |
+| | Changed from Launcher settings | Also with the remote's Channel buttons, and sorted by the time of day: light ones in the morning, dark ones at night |
+| The glass | Always the same blue | Tinted by the main colour of the wallpaper |
 | Your own photos | Copied into a theme's folder and pushed from a computer | Sent from a phone, and deleted on the TV |
-| Clock when Home is idle | Set in the theme's file | Set on the TV too, and floating over Home's pictures with the add-on |
+| When Home is idle | The clock, set in the theme's file | First the wallpaper by itself, then the clock, set on the TV too and floating over Home's pictures with the add-on |
+| The phone | | The TV's remote and keyboard |
+| New versions | Built and sent from a computer | Found and installed from the TV |
 
-The launcher gains 19 classes and no library: the glass and the motion are plain Java over the two AndroidX libraries
+Everything in this table can be switched off, on the TV or in the theme's file.
+
+The launcher gains 46 classes and no library: the glass and the motion are plain Java over the two AndroidX libraries
 CleanYourTV already uses, RecyclerView and DynamicAnimation.
 
 ## Liquid glass
@@ -84,6 +98,40 @@ of the screen, so no tile is left cut in half there, and the wallpaper follows t
 An app opens out of its own tile. OK no longer waits for the tile's animation to end, and pressing Home
 right after Down goes back to the dock.
 
+- **Channel Up and Down** show the next wallpaper and the one before. The glass takes the main colour of each: over a
+  photo of dunes the panels are amber, and a grey one leaves them blue.
+- After 20 seconds without a button only the wallpaper is left on the screen. The next press brings Home back and does
+  nothing else.
+- **Home twice** opens the apps opened last.
+- Beside the memory line, and only while it lasts: no internet, the minutes left on the sleep timer, sound that goes to
+  headphones, a remote at 20% of battery or less, and a new version of MyGlass.
+- Under the clock, the weather of your city and the song or film an app is playing. The weather comes from
+  [Open-Meteo](https://open-meteo.com/), which asks for no account, through the [Home feed](addons/home-feed/) add-on.
+
+**Look of Home**, in Launcher settings, changes the focus, its colour, the light behind it, the corners, the dock and the
+title from a panel beside the apps themselves, which show each change at once.
+
+## Beside the app's name
+
+When focus rests on an app of the dock, the pictures of what it has come in beside its name. Up goes to them, OK opens
+one in that app, and holding OK takes one off.
+
+| What the app says of itself | What comes in |
+|---|---|
+| It puts what is half watched on Android TV's own list, as Stremio and Crunchyroll do | That, with how far it is and how long is left |
+| It puts only suggestions there, as Spotify does | What was last played in it on this TV, and then those |
+| Nothing, as YouTube clients do | What was last played in it on this TV |
+
+The launcher writes down by itself what was last played, ten things for each app, once each has been on for 20 seconds. It
+has it from the app: the title, the cover and the time that Android's own media controls show. It stays on the TV, and
+switching the option off deletes it. Spotify gives the address of each song and OK opens that one. A YouTube client gives
+no address, so OK opens its search with the title and the channel, where the video comes first. Netflix tells Android
+nothing of what it plays, so there is nothing over it.
+
+The rest comes from [Home feed](addons/home-feed/), which reads Android TV's list and fetches the pictures. It also does
+something that the TV's stock home screen did: it tells each app you install to put its row on that list. An app
+installed after the stock home screen was switched off never hears it otherwise.
+
 ## Tile menu and moving apps
 
 | Hold OK on an app | The menu in detail |
@@ -91,8 +139,13 @@ right after Down goes back to the dock.
 | <img src="docs/myglass/menu.gif" width="370" alt="The menu of the Crunchyroll tile unfolding, with a highlight that flows down its rows"> | <img src="docs/myglass/menu.jpg" width="370" alt="The menu of the Crunchyroll tile: Replace with another app, Move, Remove from Home, App info"> |
 
 In the dock the menu offers **Replace with another app**, **Move**, **Remove from Home** and **App info**. On the rows
-below, **Add to dock** takes the place of the first. The entries come from CleanYourTV; here each has an icon, and the
-menu unfolds out of the side it hangs from.
+below, **Add to dock** takes the place of the first. Those entries come from CleanYourTV; here each has an icon, and the
+menu unfolds out of the side it hangs from. MyGlass adds three:
+
+- **Name and picture**: another name, a picture sent from a phone, or the app's icon in place of its banner.
+- **Put in a folder**: a folder is a tile with its first four apps in small. OK opens it, and it can be named, moved and
+  put in the dock like any other.
+- **Uninstall**, for apps that did not come with the TV. Android asks before it does it.
 
 | Moving Disney+ | The hint while you edit |
 |---|---|
@@ -109,7 +162,10 @@ helper is on.
 
 | Button | What it does |
 |---|---|
+| Power | Turns the TV off, or restarts it |
 | Gear | Opens the TV's settings |
+| Notifications | The TV's own, when there are any: OK opens one, and Clear all empties the list |
+| What is playing | The song or film, with Previous, Pause and Next |
 | Screensaver | Opens the clock |
 | Wi-Fi | Says Strong, Fair or Weak, in green, amber or red, or else Connected, Ethernet or Offline. It is read only while the panel is open. OK opens the Wi-Fi settings |
 | Inputs | Lists the TV's inputs in the panel itself: HDMI 1, HDMI 2 and Composite on the TV in the recording. Back returns to the buttons |
@@ -118,6 +174,19 @@ helper is on.
 | Bluetooth | Opens the Bluetooth settings, or the pairing screen on TVs that have only that |
 | Display, Apps | Open the TV's picture settings and its list of apps |
 | Launcher settings | Opens the pages described [below](#launcher-settings) |
+
+Holding OK on one of the square buttons moves it, puts another in its place, takes it away or adds one: turn off, restart,
+recent apps, the app library, the next wallpaper or the phone remote.
+
+## Volume
+
+A change of volume brings a glass bar at the right of the screen, over any app: light up to the volume, the number at the
+top and the loudspeaker at the foot, crossed out with the sound off.
+
+Android shows a bar of its own at the same moment, and no app can stop it, so this one covers it. It comes in as a drop
+that hangs from the edge of the screen, lets go once Android's is hidden under it, and joins the edge again before that one
+leaves. It is made for TVs whose own bar is at the right, as Android TV's is; on another it can be switched off. The key
+helper draws it.
 
 ## App library
 
@@ -145,22 +214,34 @@ the two it will be. Holding OK offers **Open**, **Add to Home** or **Remove from
 |---|---|---|
 | Wallpaper | Picture | The theme's pictures and your own as thumbnails, with the name of the focused one above them, or None |
 | | Automatic rotation | Off, 5, 15 or 30 minutes, 1, 3 or 24 hours |
-| | Random order | On or off |
+| | Random order | On or off. Every picture has its turn before any comes back |
+| | Match the time of day | On or off: light pictures in the morning, dark ones at night |
 | | Picture names | On or off |
 | | Darken wallpaper | 0, 15, 30, 45 or 60% |
+| | Show only the wallpaper when Home is idle for | Off, 10, 20, 40 or 60 seconds |
+| | Tint the glass with the wallpaper | On or off |
 | | Add wallpapers | The plus over the thumbnails: [your own photos](#your-own-photos), with that add-on installed |
 | | Delete wallpapers | The bin beside it: OK marks pictures, and the bin again deletes them |
 | Home | Apps per row | 4 to 7 |
 | | Rows below dock | 0 to 3 rows kept in view under the dock |
 | | Greeting | On or off |
 | | Memory and storage | On or off |
+| | Alerts beside the settings button, Apps tilt as you move, Now playing, Press Home twice for recent apps | On or off, each |
+| | Continue watching, under the dock | On or off: one row with what is half watched in every app |
+| | What each app has, over the dock | On or off |
+| | Weather under the clock, Weather city | On or off, and the add-on's search |
+| | Look of Home | Opens the panel that changes it as you watch |
 | Clock | Time format | System, 12-hour or 24-hour |
 | | Show the clock when Home is idle for | Off, 2, 4, 10 or 30 minutes |
 | | Back opens the clock | On or off |
 | | Floating clock | On or off, with that add-on installed |
 | | Clock pictures | On or off |
+| | Floating clock behind the mountains | On or off |
 | General | Animations | On or off |
 | | Advanced effects | On or off |
+| | Sounds, Notifications in the quick panel, Glass volume bar | On or off, each |
+| | Phone remote | On or off: its code comes up at once |
+| | Look for a new version | Opens the updates screen |
 | | Choose default home, TV system settings | Open Android's own screens |
 | | Follow theme (reset on-TV choices) | Clears everything chosen on these pages. Your own photos stay |
 
@@ -209,11 +290,30 @@ add-on there is no plus, but the bin is still there.
 
 The clock over the pictures is an add-on of its own, [addons/floating-clock-standby](addons/floating-clock-standby/);
 without it Home shows its built-in clock. With this theme it opens when Home has been idle for 4 minutes, with Back on
-Home, or from the panel's **Screensaver**, and any button on the remote closes it.
+Home, or from the panel's **Screensaver**, and any button on the remote closes it but these: Channel Up and Down go
+through the pictures, and Up tells the name of the one on screen.
 
 Each digit floats and tilts on its own, and only the last digit of the seconds runs. The whole clock drifts slowly around
 the centre against burn-in. It uses the picture that is on Home, darkened by 30%, and Home's 12- or 24-hour format, and
-it draws about 30 times a second.
+it draws about 30 times a second. The weather and what is playing are at the foot.
+
+Over some of the pictures the clock comes out from behind the mountains, or from behind the edge of the Earth: the theme
+says where their horizon is (`wallpaper_horizons`).
+
+## A phone as the remote
+
+**Phone remote**, in the quick panel, shows a code. The phone's camera opens the page behind it: arrows, OK, Back, Home,
+volume, play and pause, power, and a line of text that is typed into the TV as you write it.
+
+It is part of the [Add wallpapers](addons/add-wallpapers/) add-on. The TV serves the page itself, on your own network, at an
+address with a code of 12 letters in it, and stops when the TV is turned off or after half an hour without a press. It
+needs Android 13 and the key helper, which is what presses the buttons.
+
+## New versions
+
+The [MyGlass updates](addons/updates/) add-on looks once a day at this repository's releases. When there is a new version,
+Home says so beside the gear and the quick panel has a row for it. The screen behind it tells what is new; Install brings
+it down, and Android asks before it puts each app in. Only what is signed with the key of the launcher on the TV is taken.
 
 ## Motion values
 
@@ -246,17 +346,23 @@ Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.26
 by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
 that sends photos has been tried from a phone and from Chromium on a computer.
 
-The launcher's 396 unit tests pass and lint reports no errors. The APK is about 690 KB. The new labels are in English and
+The launcher's 456 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
 
 ## Permissions
 
 On top of the launcher it starts from: `BLUETOOTH_CONNECT`, asked for when you open Bluetooth pairing from the panel,
-and a permission of its own that only lets the Floating Clock add-on, signed with the same key, read the wallpapers.
-No `INTERNET` permission and no analytics.
+`REQUEST_DELETE_PACKAGES`, so that Android asks about an app you uninstall from its menu, and a permission of its own that
+only lets the Floating Clock add-on, signed with the same key, read the wallpapers. No `INTERNET` permission and no
+analytics.
 
-The Add wallpapers add-on does ask for `INTERNET`: Android requires it to answer the phone on your own network, which is
-all it does.
+Now playing, the notifications in the panel and what was last played need Android's notification access, which is given
+from a computer: `cmd notification allow_listener com.gathin.tvhome/.GuardRevival`. What the launcher reads with it stays
+on the TV.
+
+Three add-ons ask for `INTERNET`, and each says in its own page what it asks and of whom:
+[Add wallpapers](addons/add-wallpapers/) to answer the phone on your own network, [Home feed](addons/home-feed/) for the
+weather and the pictures that apps publish, and [MyGlass updates](addons/updates/) for this repository's releases.
 
 The key helper is an accessibility service that CleanYourTV already had. It is off unless you turn it on.
 
@@ -271,7 +377,10 @@ TV_HOST=<tv ip> tools/theme.sh themes/myglass
 ```
 
 On Windows, `launcher/build-and-install.ps1` and `tools/theme.ps1` do the same. The
-[Floating Clock](addons/floating-clock-standby/) and [Add wallpapers](addons/add-wallpapers/) add-ons have their own steps.
+[Floating Clock](addons/floating-clock-standby/), [Add wallpapers](addons/add-wallpapers/), [Home feed](addons/home-feed/)
+and [MyGlass updates](addons/updates/) add-ons have their own steps. A launcher you build yourself is signed with your own
+key, so the published versions do not go over it: build the new ones too, or publish them for your own TVs as the updates
+add-on explains.
 
 The sleep timer and the remote's settings button also need the launcher's key helper. Turn it on in a second run of the
 installer, with `HOME_KEY_SERVICE=1` (`-HomeKeyService` on Windows), once the TV has restarted and come back to the new

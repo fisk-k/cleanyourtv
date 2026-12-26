@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.view.KeyEvent;
+
 import org.junit.Test;
 
 public class FloatingClockViewTest {
@@ -87,5 +89,35 @@ public class FloatingClockViewTest {
         assertEquals(2, HomeFeed.sampleSize(0.5f));
         assertEquals(2, HomeFeed.sampleSize(1280f / 3840));
         assertEquals(1, HomeFeed.sampleSize(2f));
+    }
+
+    @Test
+    public void aPicturesNameComesUpStaysAndGoes() {
+        assertEquals(0f, FloatingClockView.titleAlpha(-1), 0f);
+        assertEquals(0f, FloatingClockView.titleAlpha(0), 0f);
+        assertEquals(0.5f, FloatingClockView.titleAlpha(175), 0.001f);
+        assertEquals(1f, FloatingClockView.titleAlpha(1_500), 0f);
+        assertEquals(0.5f, FloatingClockView.titleAlpha(3_325), 0.001f);
+        assertEquals(0f, FloatingClockView.titleAlpha(3_500), 0f);
+        assertEquals(0f, FloatingClockView.titleAlpha(Long.MAX_VALUE / 2), 0f);
+    }
+
+    @Test
+    public void onlyTheChannelKeysGoThroughThePictures() {
+        assertEquals(1, FloatingClockView.way(KeyEvent.KEYCODE_CHANNEL_UP));
+        assertEquals(-1, FloatingClockView.way(KeyEvent.KEYCODE_CHANNEL_DOWN));
+        for (int key : new int[] {KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP,
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BACK}) {
+            assertEquals(0, FloatingClockView.way(key));
+        }
+    }
+
+    @Test
+    public void theWeatherIsDrawnByItsCodeAndByNight() {
+        assertEquals(R.drawable.sky_clear, FloatingClockView.sky(0, true));
+        assertEquals(R.drawable.sky_night, FloatingClockView.sky(0, false));
+        assertEquals(R.drawable.sky_rain, FloatingClockView.sky(61, true));
+        assertEquals(R.drawable.sky_snow, FloatingClockView.sky(85, true));
+        assertEquals(R.drawable.sky_storm, FloatingClockView.sky(99, false));
     }
 }

@@ -90,6 +90,8 @@ button { border: 0; cursor: pointer; }
 'use strict';
 // What the launcher asked for: a picture this size covers the TV's screen.
 const W = {{WIDTH}}, H = {{HEIGHT}};
+// What the one picture is for, such as an app of the TV; empty for wallpapers, as many as one likes.
+const FOR = {{FOR}};
 const T = /^es/i.test(navigator.language || '') ? {
   title: 'Fondos para la tele', about: 'Elige las fotos, encuádralas y envíalas. Van directas a la tele por tu Wi-Fi, sin pasar por internet.',
   choose: 'Elegir fotos', more: 'Elegir más fotos', drop: 'o arrástralas aquí',
@@ -113,6 +115,15 @@ const T = /^es/i.test(navigator.language || '') ? {
   full: 'The TV cannot take more at once. Keep these with OK, then go on.',
   refused: 'The TV could not take this photo.', unreadable: name => `This browser cannot open “${name}”.`
 };
+if (FOR) Object.assign(T, T.photo === 'Foto' ? {
+  title: `Imagen para ${FOR}`, about: 'Elige una foto, encuádrala y envíala. Va directa a la tele por tu Wi-Fi, sin pasar por internet.',
+  choose: 'Elegir una foto', more: 'Elegir otra', drop: 'o arrástrala aquí', done: () => 'Ya está en la tele. Pulsa OK en el mando para usarla.',
+  gone: 'La tele no contesta. Vuelve a pedirle la imagen y escanea el código nuevo.'
+} : {
+  title: `Picture for ${FOR}`, about: 'Choose a photo, frame it and send it. It goes straight to the TV over your Wi-Fi, never through the internet.',
+  choose: 'Choose a photo', more: 'Choose another', drop: 'or drop it here', done: () => 'It is on the TV. Press OK on the remote to use it.',
+  gone: 'The TV does not answer. Ask it for the picture again and scan the new code.'
+});
 const $ = id => document.getElementById(id);
 const base = location.pathname.replace(/\/+$/, '');
 let photos = [], busy = false, stopped = false, problem = '';
@@ -120,6 +131,7 @@ let photos = [], busy = false, stopped = false, problem = '';
 document.documentElement.lang = T.photo === 'Foto' ? 'es' : 'en';
 document.title = $('title').textContent = T.title;
 $('about').textContent = T.about;
+$('files').multiple = !FOR;
 $('drop').textContent = matchMedia('(pointer: fine)').matches ? T.drop : '';
 
 const sheet = (w, h) => {
@@ -186,6 +198,11 @@ function title(file) {
 
 async function add(files) {
   problem = ''; stopped = false;
+  if (FOR && files.length) {   // one is enough: another takes its place
+    files = files.slice(0, 1);
+    for (const photo of photos) photo.el.remove();
+    photos = [];
+  }
   for (const file of files) {
     try {
       const image = await open(file), w = image.naturalWidth, h = image.naturalHeight;
@@ -211,6 +228,7 @@ function card(photo) {
   };
   fill.textContent = T.fill; whole.textContent = T.whole;
   q('.mode').hidden = !slack;
+  name.hidden = !!FOR;
   name.placeholder = T.name; name.setAttribute('aria-label', T.name); name.value = title(photo.file);
   photo.name = () => name.value.trim() || T.photo;
   q('.away').setAttribute('aria-label', T.away);

@@ -4,7 +4,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.format.DateUtils;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 
 /**
  * When an app was last opened from Home, for the cinematic shelf's "Last opened" line: the launcher notes the
@@ -20,6 +22,11 @@ final class LastOpened {
     /** Notes that Home just opened this app. */
     static void record(Context ctx, String pkg) {
         prefs(ctx).edit().putLong(pkg, System.currentTimeMillis()).apply();
+    }
+
+    /** The apps opened last, the latest first (RecentApps). */
+    static List<String> latest(Context ctx, Predicate<String> there, int most) {
+        return RecentApps.latest(prefs(ctx).getAll(), there, most);
     }
 
     /** Milliseconds since the epoch, or 0 when Home never opened the app. */

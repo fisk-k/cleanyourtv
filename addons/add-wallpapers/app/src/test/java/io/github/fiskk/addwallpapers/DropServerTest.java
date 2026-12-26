@@ -184,4 +184,11 @@ public class DropServerTest {
         assertEquals(0, HomeNetwork.rank("wlan0", InetAddress.getByName("169.254.3.4")));
         assertEquals(0, HomeNetwork.rank("wlan0", InetAddress.getByName("fe80::1")));
     }
+
+    @Test
+    public void whatAnAppIsCalledCannotLeaveItsPlaceInThePage() {
+        assertEquals("\"Spotify\"", DropServer.quoted("Spotify"));
+        assertEquals("\"\\u003c/script>\\u0022\\u005c\\u000a\"", DropServer.quoted("</script>\"\\\n"));
+        assertEquals("\"\"", DropServer.quoted(""));
+    }
 }

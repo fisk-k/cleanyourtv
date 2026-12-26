@@ -2,6 +2,8 @@
 <resources>
     <!-- A tile's icon with its mark, in the app library. -->
     <item name="art" type="id" />
+    <!-- One of the things an app lists (ArtCard). -->
+    <item name="content_card" type="id" />
     <!-- Keys for the springs a view keeps (Fluid). -->
     <item name="spring_x" type="id" />
     <item name="spring_y" type="id" />

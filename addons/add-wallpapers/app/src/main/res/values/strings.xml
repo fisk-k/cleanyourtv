@@ -6,4 +6,15 @@
     <string name="same_network">The phone has to be on the same Wi-Fi as the TV.\nOn a computer, open %1$s</string>
     <string name="no_network">The TV is not connected to your network. Connect it to the Wi-Fi and open this screen again.</string>
     <string name="keep">Keep on the TV (%d)</string>
+    <string name="for_one">Picture for %s</string>
+    <string name="step_choose_one">Choose a photo and send it.</string>
+    <string name="step_use">It shows up here. Press OK to use it.</string>
+    <string name="use">Use it</string>
+    <string name="remote">Phone remote</string>
+    <string name="remote_keep">That page is the remote. Keep it on the phone: it works whenever this is on.</string>
+    <string name="remote_address">It stays on when you leave this screen, until the TV is turned off or nobody uses it for half an hour.\nThe phone has to be on the same Wi-Fi. On a computer, open %1$s</string>
+    <string name="remote_cannot">The launcher cannot press the buttons yet. Switch on Phone remote in Launcher settings, General. It needs its key helper and Android 13 or later.</string>
+    <string name="remote_done">Done</string>
+    <string name="remote_off">Turn it off</string>
+    <string name="remote_another">New code</string>
 </resources>

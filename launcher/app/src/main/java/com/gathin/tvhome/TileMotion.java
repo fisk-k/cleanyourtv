@@ -20,8 +20,14 @@ final class TileMotion {
     /** How much larger the artwork gets inside its tile: the room it has to lag in. */
     private static final float ART_ZOOM = 0.06f;
     private static final int SHEEN_DELAY = 260, SHEEN_MS = 950;
+    /**
+     * tile_tilt: how far the tile would turn if its zoom were there before the lag had begun to fade. The two cross about
+     * half way, so what is seen is half of this, in degrees.
+     */
+    private static final float TILT = 14f;
 
     private final AppAdapter.Holder tile;
+    private final AppAdapter.TileListener turns;
     private final View sheen;
     private final float dp;
     private float focus;
@@ -56,8 +62,10 @@ final class TileMotion {
         return spring;
     }
 
-    TileMotion(AppAdapter.Holder tile) {
+    /** @param turns told of the tile's tilt; null when it does not tilt */
+    TileMotion(AppAdapter.Holder tile, AppAdapter.TileListener turns) {
         this.tile = tile;
+        this.turns = turns;
         dp = tile.card.getResources().getDisplayMetrics().density;
         sheen = new View(tile.card.getContext());
         sheen.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
@@ -75,6 +83,8 @@ final class TileMotion {
         sheen.animate().cancel();
         sheen.setAlpha(0f);
         if (!on) return;
+        // The highlight comes from another tile, maybe still turned as that one was.
+        if (turns != null) turns.onTileTilt(tile.card, tile.card.getRotationX(), tile.card.getRotationY());
         if (dx != 0 || dy != 0) {
             lagX = -dx;
             lagY = -dy;
@@ -121,6 +131,17 @@ final class TileMotion {
         tile.banner.setScaleY(art);
         tile.name.setAlpha(Fluid.mix(tile.restNameAlpha, 1f, seen));
         tile.name.setTranslationY(Fluid.mix(-6f, 4f, seen) * dp);
+        tilt();
+    }
+
+    /** The side focus moves towards goes back first, as if the tile had been pushed there, and then settles flat. */
+    private void tilt() {
+        if (turns == null) return;
+        float most = TILT * lag * Fluid.unit(focus), aboutX = lagY * most, aboutY = -lagX * most;
+        if (tile.card.getRotationX() == aboutX && tile.card.getRotationY() == aboutY) return;
+        tile.card.setRotationX(aboutX);
+        tile.card.setRotationY(aboutY);
+        turns.onTileTilt(tile.card, aboutX, aboutY);
     }
 
     /** Within what ART_ZOOM hides past the tile's edges, so no gap opens beside the artwork. */
@@ -131,5 +152,6 @@ final class TileMotion {
         tile.banner.setTranslationY(y);
         tile.icon.setTranslationX(x * 1.6f);
         tile.icon.setTranslationY(y * 1.6f);
+        tilt();
     }
 }

@@ -336,7 +336,20 @@ final class RemoteKeys {
      */
     static final int XIAOMI_SHORT_MENU_FLAGS = 0x7531;
 
-    /** Channel Up or Down, for home_ignore_channel_keys. */
+    /** Volume and playback: what they do goes on over whatever is on screen. */
+    static boolean isPlaybackKey(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_VOLUME_UP: case KeyEvent.KEYCODE_VOLUME_DOWN: case KeyEvent.KEYCODE_VOLUME_MUTE:
+            case KeyEvent.KEYCODE_MUTE: case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: case KeyEvent.KEYCODE_MEDIA_STOP: case KeyEvent.KEYCODE_MEDIA_NEXT:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: case KeyEvent.KEYCODE_MEDIA_REWIND:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** Channel Up or Down, for home_ignore_channel_keys and wallpaper_channel_keys. */
     static boolean isChannelKey(int keyCode) {
         return keyCode == KeyEvent.KEYCODE_CHANNEL_UP || keyCode == KeyEvent.KEYCODE_CHANNEL_DOWN;
     }

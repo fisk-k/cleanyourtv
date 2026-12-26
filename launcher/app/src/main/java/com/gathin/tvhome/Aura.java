@@ -24,7 +24,7 @@ final class Aura {
     private final BitmapDrawable light;
     private int color;
     private int width, height;
-    private boolean shown;
+    private boolean shown, allowed = true;
     private ValueAnimator tint;
 
     /** @param index where in {@code root} the light goes: over the wallpaper, under the tiles. */
@@ -65,7 +65,14 @@ final class Aura {
         view.setTranslationY(y - height / 2f);
     }
 
+    /** focus_halo: without it nothing lights up. */
+    void allow(boolean on) {
+        allowed = on;
+        if (!on) hide();
+    }
+
     void show(int app) {
+        if (!allowed) return;
         int to = lit(app);
         if (tint != null) tint.cancel();
         if (!shown || color == to) {

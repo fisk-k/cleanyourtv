@@ -55,6 +55,7 @@ public class FloatingClockActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (clock.key(event)) return true;
         if (event.getAction() == KeyEvent.ACTION_UP) finish();
         return true;
     }

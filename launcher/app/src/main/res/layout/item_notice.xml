@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One notification in the quick panel's page (PanelNotices). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+    android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp"
+    android:paddingTop="8dp" android:paddingBottom="8dp" android:background="@drawable/quick_row"
+    android:focusable="true" android:clickable="true" android:defaultFocusHighlightEnabled="false">
+    <ImageView android:id="@+id/noticeIcon" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp"
+        android:orientation="vertical" android:duplicateParentState="true">
+        <TextView android:id="@+id/noticeTitle" style="@style/QuickLabel" android:importantForAccessibility="auto"/>
+        <TextView android:id="@+id/noticeText" style="@style/QuickStatus" android:maxLines="2" android:importantForAccessibility="auto"/>
+    </LinearLayout>
+    <TextView android:id="@+id/noticeWhen" style="@style/QuickStatus" android:layout_marginStart="10dp"/>
+</LinearLayout>

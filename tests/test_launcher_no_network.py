@@ -57,6 +57,10 @@ SHIPPED = {
     "yandex.tv.permission.ACCESS_TV_SOURCE",
     # Hisense's Launch Management lists only apps that request it (#3304); BootListing does nothing at boot.
     "android.permission.RECEIVE_BOOT_COMPLETED",
+    # MyGlass: the quick panel's Bluetooth button opens the TV's own accessories screen, which some TVs guard with it.
+    "android.permission.BLUETOOTH_CONNECT",
+    # MyGlass: Uninstall in the menu of an app. Android asks the owner each time, and ignores an app without it.
+    "android.permission.REQUEST_DELETE_PACKAGES",
 }
 
 # The shapes a network connection is opened with, in plain Java and in the libraries that wrap it. A
@@ -175,8 +179,8 @@ class TheManifestReader(unittest.TestCase):
 
     def test_a_grant_the_launcher_does_not_ship_is_reported(self):
         text = self.manifest('<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-                             '<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />')
-        self.assertEqual(["android.permission.BLUETOOTH_CONNECT"],
+                             '<uses-permission android:name="android.permission.RECORD_AUDIO" />')
+        self.assertEqual(["android.permission.RECORD_AUDIO"],
                          unreviewed_permissions(permissions_in(text)))
 
     def test_the_shipped_manifest_is_quiet(self):

@@ -21,13 +21,19 @@ final class HomeFeed {
     /** The picture's name and pixels; both null when there is none to show. */
     final String name;
     final Bitmap picture;
+    /** What the picture is called, for whoever asks; null when Home does not say. */
+    final String title;
     /** How dark the picture is made, 0 to 255. */
     final int shade;
     /** Minutes until the next picture; 0 keeps this one. */
     final int minutes;
+    /** Where the picture's horizon is (Horizon.read); null when the clock goes over all of it. */
+    final String horizon;
 
-    private HomeFeed(boolean hour24, String name, Bitmap picture, int shade, int minutes) {
+    private HomeFeed(boolean hour24, String name, String title, Bitmap picture, int shade, int minutes, String horizon) {
         this.hour24 = hour24;
+        this.horizon = picture == null ? null : horizon;
+        this.title = title;
         this.name = picture == null ? null : name;
         this.picture = picture;
         this.shade = shade;
@@ -42,12 +48,56 @@ final class HomeFeed {
             if (row != null && row.moveToFirst()) {
                 String name = row.getString(0);
                 Bitmap picture = name == null ? null : decode(ctx, name);
-                return new HomeFeed(row.getInt(3) == 1, name, picture, row.getInt(1) * 255 / 100, row.getInt(2));
+                String title = row.getColumnCount() > 4 ? row.getString(4) : null;   // older launchers do not name it
+                String horizon = row.getColumnCount() > 5 ? row.getString(5) : null;
+                return new HomeFeed(row.getInt(3) == 1, name, title, picture, row.getInt(1) * 255 / 100, row.getInt(2), horizon);
             }
         } catch (RuntimeException unavailable) {
             // No launcher, an older one, or no permission: the clock stands on its own.
         }
-        return new HomeFeed(DateFormat.is24HourFormat(ctx), null, null, 0, 0);
+        return new HomeFeed(DateFormat.is24HourFormat(ctx), null, null, null, 0, 0, null);
+    }
+
+    /** What an app on the TV is playing, "song  \u00B7  artist"; null when nothing is, or Home does not say. */
+    static String playing(Context ctx) {
+        try (Cursor row = ctx.getContentResolver().query(Uri.parse(FEED + "now"), null, null, null, null)) {
+            if (row == null || !row.moveToFirst()) return null;
+            return row.isNull(1) ? row.getString(0) : row.getString(0) + "  \u00B7  " + row.getString(1);
+        } catch (RuntimeException unavailable) {
+            return null;   // no launcher, or one from before it said
+        }
+    }
+
+    /**
+     * Degrees, WMO weather code and 1 by day or 0 by night, for the city Home tells the weather of; null when it does not. It may
+     * wait for the network, which is another add-on's: this one never goes online.
+     */
+    static int[] weather(Context ctx) {
+        try (Cursor row = ctx.getContentResolver().query(Uri.parse(FEED + "weather"), null, null, null, null)) {
+            return row == null || !row.moveToFirst() ? null : new int[]{row.getInt(0), row.getInt(1), row.getInt(2)};
+        } catch (RuntimeException unavailable) {
+            return null;   // as above
+        }
+    }
+
+    /** A picture already seen, with everything else as it was then; its {@code picture} is null when it is gone. */
+    static HomeFeed again(Context ctx, HomeFeed seen) {
+        return new HomeFeed(seen.hour24, seen.name, seen.title, decode(ctx, seen.name), seen.shade, seen.minutes, seen.horizon);
+    }
+
+    /** The same answer without its pixels, to remember it by. */
+    HomeFeed withoutPicture() {
+        return new HomeFeed(this);
+    }
+
+    private HomeFeed(HomeFeed of) {
+        hour24 = of.hour24;
+        name = of.name;
+        title = of.title;
+        picture = null;
+        shade = of.shade;
+        minutes = of.minutes;
+        horizon = of.horizon;
     }
 
     /** At screen size in RGB_565 (under 2 MB at 720p), like the launcher's own clock. */

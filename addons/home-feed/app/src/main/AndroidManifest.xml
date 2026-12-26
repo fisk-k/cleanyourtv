@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- The weather from Open-Meteo, and the pictures of what other apps list, from wherever each app keeps them. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- What other apps have put on the TV's list: what is half watched and what they suggest. Asked for on screen. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+
+    <queries>
+        <package android:name="com.gathin.tvhome" />
+        <!-- The TV's apps: some lend their pictures themselves instead of giving an address. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:icon="@drawable/icon"
+        android:supportsRtl="true">
+
+        <!-- Answers only an app signed with the same key, the launcher (FeedProvider.check): what one watches is private. -->
+        <provider
+            android:name=".FeedProvider"
+            android:authorities="io.github.fiskk.homefeed"
+            android:exported="true" />
+
+        <!-- Launcher settings, Home, City. -->
+        <activity
+            android:name=".CityActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:windowSoftInputMode="adjustNothing|stateVisible"
+            android:theme="@style/Theme.City">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.action.WEATHER_CITY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Launcher settings, Home, the first time its rows of other apps' things are switched on. -->
+        <activity
+            android:name=".AccessActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Access">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.action.READ_LISTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

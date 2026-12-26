@@ -6,6 +6,9 @@ the TV as they arrive. OK keeps them, and they join the launcher's wallpapers an
 
 ![The code on the TV, with six photos already there and a button that keeps them. The address in the picture is an example](screenshot.jpg)
 
+The launcher also opens it from an app's menu, **Name and picture**, **Picture from the phone**: then it takes one photo, for
+that app's tile, and OK uses it.
+
 ## On the phone
 
 - There is nothing to install: it is a page, and any current browser should do. It has been tried from a phone and from
@@ -29,17 +32,33 @@ adb -s <tv ip>:5555 install -r app/build/outputs/apk/release/app-release.apk
 
 To remove it: `adb -s <tv ip>:5555 uninstall io.github.fiskk.addwallpapers`. The photos it added stay in the launcher.
 
+## The phone as a remote
+
+The same app can make the phone the TV's remote and keyboard. In **Launcher settings, General**, switch on **Phone
+remote**. It shows a code; the page behind it has the arrows and OK, Back, Home, play and pause, the volume, a field whose letters appear on the TV as they are typed,
+and a button that turns the TV off. Holding an arrow or the volume repeats it. To see the code again, hold OK on a button of
+the quick panel, **Add a button**, **Phone remote**.
+
+- Keep the page on the phone: its address stays the same, and it works whenever the remote is on. **New code** changes it,
+  and with it every phone that had the old one is out.
+- It goes on when you leave its screen, and ends when the TV is turned off, half an hour after the last press, or with
+  **Turn it off**. While it is on it is a service with a notification, which is Android's condition for it.
+- The presses are made by the launcher's key helper, which Android has allowed since version 13. The launcher takes them
+  only from an app signed with its own key, and only with the switch on.
+
 ## Permissions
 
 | Permission | Why |
 |---|---|
 | `INTERNET` | Android asks for it to listen on the home network, which is all this app does with it. It opens no connection of its own. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | To go on answering the phone that is the remote while other apps are used. Nothing else runs in the background. |
 
 ## What it does on the network
 
 While the screen with the code is open, and only then, it answers at the TV's own address on port 8765 (another one if
 that is taken). Every address starts with a random code of six characters that is new each time, and any other gets a
-404. The page loads nothing from the internet. It is plain HTTP, so someone already on your Wi-Fi who can watch its
+404. The remote answers likewise on port 8766, with a code of twelve characters that lasts until you ask for another, and
+only while it is on: whoever has that address can use the TV. The page loads nothing from the internet. It is plain HTTP, so someone already on your Wi-Fi who can watch its
 traffic could see a photo go by.
 
 It takes JPEG pictures of up to 10 MB, 50 at a time. If the remote's Home button closes the screen before OK, they wait

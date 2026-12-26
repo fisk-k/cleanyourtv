@@ -19,6 +19,8 @@
          list (ServiceRepair). Granted with pm grant by build-and-install when a helper is enabled. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <!-- "Uninstall" in the menu of an app: Android itself asks before it does, and answers only an app that declares this. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Only so Hisense's Launch Management can list the launcher (BootListing below); nothing runs at boot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
@@ -76,8 +78,14 @@
         <intent>
             <action android:name="com.gathin.tvhome.action.ADD_PICTURES" />
         </intent>
+        <!-- The add-on that looks for a newer version of this launcher and puts it in (Updates). -->
+        <intent>
+            <action android:name="com.gathin.tvhome.action.UPDATES" />
+        </intent>
         <!-- floating_clock: Launcher settings offers the switch while the add-on is installed. -->
         <package android:name="io.github.shiruiliu.floatingclock" />
+        <package android:name="io.github.fiskk.homefeed" />
+        <package android:name="io.github.fiskk.addwallpapers" />
         <package android:name="com.tcl.settings" />
         <package android:name="com.amazon.tv.launcher" />
         <!-- Coocaa OS sources for the Inputs menu (coocaa_sources); see CoocaaSources. -->
@@ -234,6 +242,10 @@
         <provider android:name=".ClockWallpaperProvider"
             android:authorities="${applicationId}.clockwallpapers"
             android:exported="true" android:permission="${applicationId}.permission.CLOCK_WALLPAPERS" />
+        <!-- phone_remote: checks itself who calls (RemoteProvider). -->
+        <provider android:name=".RemoteProvider"
+            android:authorities="${applicationId}.remote"
+            android:exported="true" />
         <provider
             android:name=".ThemeProvider"
             android:authorities="${applicationId}.theme"

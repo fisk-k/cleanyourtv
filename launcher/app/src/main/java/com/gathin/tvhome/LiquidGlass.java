@@ -79,6 +79,7 @@ final class LiquidGlass extends Drawable {
         if (blurred == null) return this;
         frost = blurred;
         this.animate = animate;
+        if (!box.isEmpty()) light();   // the wallpaper's tone may be another one by now
         work();
         return this;
     }
@@ -143,10 +144,10 @@ final class LiquidGlass extends Drawable {
     }
 
     private void light() {
-        plain.setShader(new LinearGradient(0, box.top, 0, box.bottom, ALONE[0], ALONE[1], Shader.TileMode.CLAMP));
+        plain.setShader(new LinearGradient(0, box.top, 0, box.bottom, Tone.of(ALONE[0]), Tone.of(ALONE[1]), Shader.TileMode.CLAMP));
         // The light falls across from the top left: bright there, gone along the sides, and out again at the far corner.
         rim.setShader(new LinearGradient(box.left, box.top, box.right, box.bottom,
-                new int[] {0xD9F2FBFF, 0x59CFE6F7, 0x26B4D2E8, 0x26B4D2E8, 0x4DCFE6F7, 0x99E6F6FF},
+                Tone.of(new int[] {0xD9F2FBFF, 0x59CFE6F7, 0x26B4D2E8, 0x26B4D2E8, 0x4DCFE6F7, 0x99E6F6FF}),
                 new float[] {0f, 0.16f, 0.36f, 0.66f, 0.86f, 1f}, Shader.TileMode.CLAMP));
     }
 

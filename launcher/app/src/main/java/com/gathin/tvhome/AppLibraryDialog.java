@@ -275,7 +275,7 @@ final class AppLibraryDialog {
                     known = new Known(updated, loadLabel(pm, entry.getValue()));
                     KNOWN.put(pkg, known);
                 }
-                names.put(pkg, known.label);
+                names.put(pkg, AppNames.of(activity, pkg, known.label));
             }
             KNOWN.keySet().retainAll(unique.keySet());
             main.post(() -> {
@@ -319,7 +319,7 @@ final class AppLibraryDialog {
         String pkg = app.activityInfo.packageName;
         String cached = labels.get(pkg);
         if (cached != null) return cached;
-        String value = loadLabel(activity.getPackageManager(), app);
+        String value = AppNames.of(activity, pkg, loadLabel(activity.getPackageManager(), app));
         labels.put(pkg, value);
         return value;
     }
@@ -611,8 +611,21 @@ final class AppLibraryDialog {
         // TV apps keep the leanback launch intent, so an app already running resumes instead of restarting.
         if (tvPackages.contains(app.activityInfo.packageName)) intent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        try { activity.startActivity(intent); }
+        try {
+            activity.startActivity(intent);
+            Sounds.open();
+            LastOpened.record(activity, app.activityInfo.packageName);   // it counts as one of the apps opened last
+        }
         catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(activity, activity.getString(R.string.cant_open, label(app)), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void leaveFor(Intent screen, ResolveInfo app) {
+        close();
+        try {
+            activity.startActivity(screen);
+        } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(activity, activity.getString(R.string.cant_open, label(app)), Toast.LENGTH_SHORT).show();
         }
     }
@@ -640,15 +653,18 @@ final class AppLibraryDialog {
         boolean home = onHome.test(pkg);
         addAction(rows, home ? R.string.library_remove_shortcut : R.string.library_add_home,
                 () -> changeHome(app, !home));
-        Intent info = SystemSettings.appInfo(activity, pkg);
-        if (info != null) addAction(rows, R.string.library_app_info, () -> {
-            close();
-            try {
-                activity.startActivity(info);
-            } catch (ActivityNotFoundException | SecurityException e) {
-                Toast.makeText(activity, activity.getString(R.string.cant_open, label(app)), Toast.LENGTH_SHORT).show();
-            }
+        if (tiled) addAction(rows, R.string.app_rename, () -> {
+            dismissActions();
+            AppNames.ask(activity, pkg, label(app), loadLabel(activity.getPackageManager(), app), () -> {
+                labels.remove(pkg);
+                changed.run();
+                refresh();
+            });
         });
+        Intent info = SystemSettings.appInfo(activity, pkg);
+        if (info != null) addAction(rows, R.string.library_app_info, () -> leaveFor(info, app));
+        Intent uninstall = tiled ? SystemSettings.uninstall(activity, pkg) : null;
+        if (uninstall != null) addAction(rows, R.string.app_uninstall, () -> leaveFor(uninstall, app));
         int menuWidth = dp(220);
         for (int i = 0; i < rows.getChildCount(); i++) {
             TextView title = rows.getChildAt(i).findViewById(R.id.title);

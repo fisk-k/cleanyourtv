@@ -5,6 +5,13 @@
 
     <!-- To answer the phone on the home network while the screen with the code is open. Nothing goes out. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- To go on answering the phone that is being used as a remote while other apps are open. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <queries>
+        <package android:name="com.gathin.tvhome" />
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -26,6 +33,27 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- The launcher's quick panel, Phone remote (phone_remote). It can press nothing by itself: the launcher does, and
+             only with that switched on and for an app signed with its own key. -->
+        <activity
+            android:name=".RemoteActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Add">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.action.PHONE_REMOTE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".RemoteService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Answers, on the home network, the phone that is being used as the TV's remote" />
+        </service>
 
         <!-- Lends the pictures to the launcher that asked for them, one by one. -->
         <provider

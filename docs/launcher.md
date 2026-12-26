@@ -65,13 +65,17 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 - **Edit dock**, with `dock_row`.
 - **Reorder apps**: OK picks an app up, the arrows move it, Back places it, and Back again finishes.
   With `tile_menu` (on by default since 3.3), holding OK on a tile offers **Move**, which picks that app up straight away.
+- **Look of Home**, with `cool_glass`: a panel over Home that changes how it is drawn while you watch. See below.
+- **Next wallpaper**, with `cool_glass` and a rotation of more than one picture.
 - **Restart…** while `HomeKeyService` runs, which opens the system power menu (a launcher may not
   restart the TV itself).
 
 **The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile - or pressing the
 remote's Menu key - opens a small menu: **Add to dock** on a tile outside the dock, **Replace with
 another app** on one already in it (both with `dock_row`), then **Move**, **Remove from Home** (with the
-app library) and **App info** where the firmware has that page. Add to dock asks for a dock place and
+app library) and **App info** where the firmware has that page. With `cool_glass` it also has **Name and
+picture** and **Put in a folder**, both below, and **Uninstall** for apps that did not come with
+the TV; the app library's menu has **Rename** and **Uninstall** too. Add to dock asks for a dock place and
 swaps the app into it; Replace asks for the app instead, and the two swap places. Back goes a step back,
 and from the first step it leaves the menu. An empty dock place has no menu.
 
@@ -94,8 +98,12 @@ into the open section, Left comes back to its name.
   picture to delete, and the bin again deletes them. Holding OK on a picture starts marking with that one. Back leaves
   without deleting any. A deleted picture is gone for good, though pushing its theme again brings back the theme's own.
 - **Automatic rotation** off, or every 5, 15 or 30 minutes, or 1, 3 or 24 hours. **Random order** and
-  **Picture names** (`wallpaper_captions`) on or off.
+  **Picture names** (`wallpaper_captions`) on or off. Every picture has its turn before any comes back.
 - **Darken wallpaper** 0%, 15%, 30%, 45% or 60%.
+- With `cool_glass`: **Match the time of day (light by day, dark at night)** (`wallpaper_by_light`) on or off, which only says
+  what goes first: a picture you choose stays its whole turn;
+  **Show only the wallpaper when Home is idle for** 10, 20, 40 or 60 seconds, or Off (`home_idle_picture_seconds`); and
+  **Tint the glass with the wallpaper** (`wallpaper_tint`) on or off.
 
 **Home**:
 
@@ -104,6 +112,13 @@ into the open section, Left comes back to its name.
   its own row (`dock_row`, on by default), and the opacity is left out with `cinematic_home` or `dock_glass`,
   whose band it does not reach.
 - **Greeting** and **Memory and storage** (`show_stats`) on or off.
+- With `cool_glass`: **Alerts beside the settings button** (`status_icons`), **Apps tilt as you move** (`tile_tilt`),
+  **Now playing** (`now_playing`) and **Press Home twice for recent apps** (`recent_apps`) on or off.
+- With `cool_glass` and the [Home feed](../addons/home-feed/) add-on installed: **Continue watching, under the dock**
+  (`continue_watching`), **What each app has, over the dock** (`app_content`) and **Weather under the clock**
+  (`home_weather`) on or off, and **Weather city**, which opens the add-on's search. The second one is there without the
+  add-on too while the launcher has notification access, for what was last played in each app.
+- With `cool_glass`: **Look of Home, seen as you change it** goes to Home and opens the panel described below.
 - **Reorder apps**, only with `launcher_settings_button`, the same as the menu's.
 
 **Clock**:
@@ -113,15 +128,24 @@ into the open section, Left comes back to its name.
 - **Show the clock when Home is idle for** 2, 4, 10 or 30 minutes, or Off.
 - **Back opens the clock**, **Floating clock** (only with that add-on installed) and **Clock pictures**
   (`clock_wallpaper`) on or off.
+- **Floating clock behind the mountains** (`clock_depth`) on or off, with that add-on and a theme that says where the
+  horizon of its pictures is.
 
 **General**:
 
 - **Animations** on or off, and **Advanced effects** (tile lift, icon zoom and smooth ambient-colour
   transitions; they may use more memory) once animations are on.
+- With `cool_glass`: **Sounds** (`nav_sounds`) and **Notifications in the quick panel** (`panel_notifications`) on or off.
+- With `cool_glass` and the key helper: **Glass volume bar** (`volume_bar`) on or off, see [below](#the-volume-in-glass).
+- With `cool_glass`, the key helper, Android 13 or later and the [Add wallpapers](../addons/add-wallpapers/) add-on:
+  **Phone remote, as a button of the quick panel** (`phone_remote`) on or off. Switched on it shows the code for the phone; hold OK on a button of the panel to have it
+  there from then on.
 - **Open on start**, only with `open_on_start_choice`: Off, or an app that opens instead of Home the first
   time Home comes up after the TV starts. Once per boot, so Home and Back still reach the launcher.
 - **Follow theme (reset on-TV choices)**, which clears every choice above. Pushing or resetting a theme
   clears them too.
+- With the [MyGlass updates](../addons/updates/) add-on: **Look for a new version**. When there is one, **New version** shows
+  beside Home's settings button too (`status_icons`), and **Update to** with its number in the quick panel.
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
   page.
 
@@ -130,6 +154,39 @@ into the open section, Left comes back to its name.
 CleanYourTV as Home, or CleanYourTV to return. The original launcher must be enabled; if the install
 script disabled it, run the [restore script](../README.md#restoring-your-tv) first. Some TVs provide no
 home picker.
+
+### Look of Home
+
+With `cool_glass`, a panel at the right of Home, beside the first apps of the dock, which show each change at once. OK or
+Right goes to the next choice, Left to the one before, and Back closes it. What is chosen stays on the TV over the theme,
+until **Follow theme** or a new theme clears it.
+
+- **Focus**: Glass, Edge, or Edge and glow (`glass_style`), and **Focus colour**, the app's or White
+  (`cinematic_white_focus`).
+- **Light behind the app** (`focus_halo`).
+- **Corners** Round, Soft or Square (`tile_corners`).
+- **Glass under the dock** (`dock_band`), **App name over the dock** (`dock_title`) and **Dots under the name**
+  (`cinematic_dots`).
+
+### An app's name and picture
+
+**Name and picture**, in an app's menu, has:
+
+- **Rename**, which asks for a name with the TV's keyboard, and there **Original name** once it was given one.
+- **Picture from the phone**, while an add-on that takes pictures from one is installed
+  ([Add wallpapers](../addons/add-wallpapers/)): one photo for this app's tile, framed on the phone.
+- **Its icon as picture**, in place of a banner that is ugly or does not match the others.
+- **Original picture**, once it has another.
+
+Names and pictures stay when a theme is pushed.
+
+### Folders
+
+**Put in a folder**, in an app's menu, lists the folders there are and **New folder**, which asks for a name and takes the
+app's place. A folder is a tile like any other, with the first four of its apps in small: OK opens it, and it can be moved
+or put in the dock. Holding OK on it has **Rename**, **Take an app out** and **Undo the folder**, which gives its place back
+to its first app and puts the others at the end. An app that is taken off the TV comes back to its folder if it is
+installed again.
 
 ### Adding wallpapers
 
@@ -141,9 +198,41 @@ is one that takes them from a phone; any app can be one.
 - The launcher opens it for a result, with the size a picture fills on Home in the int extras `width` and `height`.
 - It answers `RESULT_OK` with one `content://` address per picture in the intent's `ClipData` and
   `FLAG_GRANT_READ_URI_PERMISSION`. A `DISPLAY_NAME` column, when it has one, names the picture.
+- For an app's tile the launcher adds the string extra `for`, the app's name: then it wants one picture, and takes the last
+  of those it gets.
 
 The launcher copies each JPEG, PNG or WebP picture of up to 10 MB into `files/my-wallpapers/`, which pushing a theme
 leaves alone, and shows the first of them. A TV holds 100 pictures, the theme's among them.
+
+### What the Home feed add-on brings
+
+The launcher has no network access, so the weather and other apps' pictures come from [Home feed](../addons/home-feed/),
+which it asks only while Home is on screen.
+
+- **Over the dock** (`app_content`): when focus stays on an app of the dock, the pictures of what that app lists on the TV
+  come in beside its name, what is half watched in it first. Up goes to them, Up again to the buttons, Down back to the
+  dock. An app that lists nothing, and in which nothing was played, leaves the place empty.
+- Most apps never say what is half watched in them. For those, the last ten things played in the app on this TV come first,
+  once each has played for 20 seconds: the title, the cover and how far it got, as the app itself told Android, which is what
+  **Now playing** shows too. The launcher writes that down with the notification access of `now_playing`, keeps it on the TV,
+  and forgets it all when `app_content` is switched off. OK opens the thing itself when its app gave an address for it, as
+  Spotify does; a YouTube client gives only the title and the channel, and opens on a search for them; any other app just
+  opens. An app that tells Android nothing of what it plays has nothing here.
+- **Under the dock** (`continue_watching`): a row with what is half watched in any app. Down from the dock goes to it and
+  Down again to the other apps. While nothing is half watched the row is not there.
+- OK opens the thing itself in the app that listed it, and holding OK on a card opens a menu with **Take off this row**.
+- While apps are moved, neither is in the way.
+
+### The volume in glass
+
+With `cool_glass` and `volume_bar`, a change of volume brings a bar in the launcher's own glass at the right of the screen,
+over any app: the light in it stands at the volume, with the number at the top and the loudspeaker, crossed out with the
+sound off, at the foot. It has the wallpaper's tone, like the rest.
+
+Android shows a bar of its own at the same moment and no app can stop it, so this one covers it. The key helper
+(HomeKeyService) draws it, because its windows go over Android's; without the helper there is no such bar. It comes in as a
+drop that hangs from the edge of the screen, lets go once Android's own is under it, and joins the edge again before that one
+leaves. A TV whose own bar is somewhere else, or of another size, would show both: leave it off there.
 
 ## Languages
 
@@ -204,6 +293,8 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
   **gear** button, even one Android does not map (scancodes or keycodes in config.xml).
 - With `settings_key_panel` the gear opens a [small quick settings panel](quick-settings-panel.jpg)
   over Home or any app: TV settings, Display, Network, Apps and Launcher settings.
+  With `cool_glass`, holding OK on one of its square buttons offers to move it, put another in its place, take it away or
+  add one: turn off, restart, recent apps, the app library or the next wallpaper.
 
 The full `app_keys` format is in the [`themes/README.md` keys table](../themes/README.md#keys).
 

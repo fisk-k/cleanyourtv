@@ -36,6 +36,19 @@ final class CoolHome {
         ICONS.put(R.string.library_add_home, R.drawable.ic_menu_add);
         ICONS.put(R.string.library_remove_shortcut, R.drawable.ic_menu_remove);
         ICONS.put(R.string.library_app_info, R.drawable.ic_menu_info);
+        ICONS.put(R.string.app_rename, R.drawable.ic_menu_rename);
+        ICONS.put(R.string.app_uninstall, R.drawable.ic_menu_delete);
+        ICONS.put(R.string.wallpaper_next, R.drawable.ic_picture);
+        ICONS.put(R.string.content_remove, R.drawable.ic_menu_remove);
+        ICONS.put(R.string.look, R.drawable.ic_menu_effects);
+        ICONS.put(R.string.app_looks, R.drawable.ic_picture);
+        ICONS.put(R.string.picture_phone, R.drawable.ic_menu_phone);
+        ICONS.put(R.string.picture_icon, R.drawable.ic_menu_effects);
+        ICONS.put(R.string.picture_own, R.drawable.ic_menu_restart);
+        ICONS.put(R.string.folder_put, R.drawable.ic_menu_folder);
+        ICONS.put(R.string.folder_new, R.drawable.ic_menu_add);
+        ICONS.put(R.string.folder_take, R.drawable.ic_menu_remove);
+        ICONS.put(R.string.folder_undo, R.drawable.ic_menu_restart);
     }
 
     private final Activity home;
@@ -46,6 +59,8 @@ final class CoolHome {
     private TextView hint;
     private LiquidGlass hintGlass;
     private int contentInset = -1;
+    /** Beside the buttons too, and gone with them while a hint takes their place. */
+    private View beside, under;
     private boolean headerShown = true;
     /** Whether the hint slides in; the header is told each time (showHeader). */
     boolean moves;
@@ -96,6 +111,27 @@ final class CoolHome {
         }
     }
 
+    void beside(View view) {
+        beside = view;
+    }
+
+    /** A line of Home's under the clock, which comes and goes with the header without being part of its height. */
+    void under(View view) {
+        under = view;
+        place();
+    }
+
+    private void place() {
+        if (under == null || header.getHeight() == 0) return;
+        ViewGroup column = (ViewGroup) header.getParent();
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) under.getLayoutParams();
+        int left = column.getPaddingLeft() + header.getPaddingLeft(), top = column.getPaddingTop() + header.getHeight() + Math.round(16 * density);
+        if (lp.leftMargin == left && lp.topMargin == top) return;
+        lp.leftMargin = left;
+        lp.topMargin = top;
+        under.setLayoutParams(lp);
+    }
+
     private void onBaseline(View view, int marginStart) {
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) view.getLayoutParams();
         lp.gravity = Gravity.TOP;   // the only gravity a horizontal row lines up by baseline
@@ -109,6 +145,7 @@ final class CoolHome {
         if (inset == contentInset) return;
         contentInset = inset;
         header.setPadding(inset, 0, inset, 0);
+        header.post(this::place);
         View hero = home.findViewById(R.id.hero);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) hero.getLayoutParams();
         lp.setMarginStart(((View) header.getParent()).getPaddingLeft() + inset - Math.round(4 * density));
@@ -137,6 +174,7 @@ final class CoolHome {
         lp.height = screen.heightPixels;
         frame.setLayoutParams(lp);
         header.forceHasOverlappingRendering(false);   // its texts and buttons never overlap: fade them without a buffer
+        header.post(this::place);
         return top + Math.round(10 * density);
     }
 
@@ -154,19 +192,24 @@ final class CoolHome {
     void showHeader(boolean show, boolean animate) {
         if (show == headerShown) return;
         headerShown = show;
-        header.animate().cancel();
-        float y = show ? 0f : -26 * density;
-        if (!animate) {
-            header.setAlpha(show ? 1f : 0f);
-            header.setTranslationY(y);
-            return;
+        for (View part : new View[] {header, under}) {
+            if (part == null) continue;
+            part.animate().cancel();
+            float y = show ? 0f : -26 * density;
+            if (animate) {
+                Fluid.of(part, show ? 620 : 170, show ? Fluid.ARRIVE : Fluid.LEAVE).alpha(show ? 1f : 0f).translationX(0f).translationY(y).start();
+                continue;
+            }
+            part.setAlpha(show ? 1f : 0f);
+            part.setTranslationY(y);
         }
-        Fluid.of(header, show ? 620 : 170, show ? Fluid.ARRIVE : Fluid.LEAVE).alpha(show ? 1f : 0f).translationY(y).start();
     }
 
     /** With Home's entrance: the header comes down as the tiles come up. */
     void enterHeader() {
-        if (headerShown) Fluid.enter(header, 0f, -22 * density, 60);
+        if (!headerShown) return;
+        Fluid.enter(header, 0f, -22 * density, 60);
+        if (under != null) Fluid.enter(under, 0f, -22 * density, 110);
     }
 
     /**
@@ -222,6 +265,7 @@ final class CoolHome {
         hint.announceForAccessibility(hint.getText());
         topButtons.setVisibility(View.INVISIBLE);
         stats.setAlpha(0f);
+        if (beside != null) beside.setAlpha(0f);
     }
 
     void hideHint() {
@@ -229,6 +273,7 @@ final class CoolHome {
         hint.setVisibility(View.GONE);
         topButtons.setVisibility(View.VISIBLE);
         stats.setAlpha(1f);
+        if (beside != null) beside.setAlpha(1f);
     }
 
     /** The app a menu belongs to, above its rows. */

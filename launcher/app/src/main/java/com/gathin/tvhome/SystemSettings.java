@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
@@ -65,6 +66,16 @@ final class SystemSettings {
     static Intent appInfo(Context context, String pkg) {
         Intent info = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
         return context.getPackageManager().resolveActivity(info, PackageManager.MATCH_DEFAULT_ONLY) != null ? info : null;
+    }
+
+    /** Android's own question before it uninstalls an app; null for one that came with the TV and cannot go. */
+    static Intent uninstall(Context context, String pkg) {
+        try {
+            if ((context.getPackageManager().getApplicationInfo(pkg, 0).flags & ApplicationInfo.FLAG_SYSTEM) != 0) return null;
+        } catch (PackageManager.NameNotFoundException gone) {
+            return null;
+        }
+        return new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
     }
 
     /**

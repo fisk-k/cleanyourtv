@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row at rest is part of the glass; with focus it lights up, as the launcher's own do. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape><gradient android:angle="270" android:startColor="#FFFFFFFF" android:endColor="#FFD9EEFB" /><corners android:radius="16dp" /></shape>
+    </item>
+    <item>
+        <shape><solid android:color="#1FFFFFFF" /><corners android:radius="16dp" /></shape>
+    </item>
+</selector>

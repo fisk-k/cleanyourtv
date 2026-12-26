@@ -14,12 +14,44 @@
                     <TextClock android:id="@+id/quickTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:textSize="40sp" android:fontFamily="@string/font_light" android:textColor="#F4F6FA"/>
                 </LinearLayout>
+                <ImageButton android:id="@+id/quickPower" android:layout_width="42dp" android:layout_height="42dp"
+                    android:layout_marginEnd="8dp" android:background="@drawable/quick_tile" android:src="@drawable/ic_menu_power"
+                    android:padding="10dp" android:scaleType="fitCenter" android:tint="@color/quick_ink" android:visibility="gone"
+                    android:nextFocusLeft="@id/quickPower"
+                    android:defaultFocusHighlightEnabled="false" android:contentDescription="@string/quick_power"/>
                 <ImageButton android:id="@+id/quickGear" android:layout_width="42dp" android:layout_height="42dp"
                     android:background="@drawable/quick_tile" android:src="@drawable/ic_settings"
                     android:padding="10dp" android:scaleType="fitCenter" android:tint="@color/quick_ink"
                     android:defaultFocusHighlightEnabled="false" android:contentDescription="@string/tv_settings"/>
             </LinearLayout>
         <LinearLayout android:id="@+id/quickMain" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:clipChildren="false" android:clipToPadding="false">
+        <!-- now_playing: only while an app plays something. -->
+        <LinearLayout android:id="@+id/quickNow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+            android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/quick_group"
+            android:clipChildren="false" android:clipToPadding="false" android:visibility="gone">
+            <ImageView android:id="@+id/quickNowArt" android:layout_width="78dp" android:layout_height="78dp" android:scaleType="centerCrop"
+                android:importantForAccessibility="no"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp"
+                android:orientation="vertical" android:clipChildren="false" android:clipToPadding="false">
+                <TextView android:id="@+id/quickNowTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true"
+                    android:ellipsize="end" android:textSize="15sp" android:textColor="#F4F6FA" android:fontFamily="@string/font_medium"/>
+                <TextView android:id="@+id/quickNowBy" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true"
+                    android:ellipsize="end" android:textSize="12sp" android:textColor="#B5CCE0" android:fontFamily="@string/font_regular"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:layout_marginTop="6dp" android:orientation="horizontal"
+                    android:clipChildren="false" android:clipToPadding="false">
+                    <ImageButton android:id="@+id/quickNowBack" style="@style/QuickNowButton" android:src="@drawable/ic_now_back" android:contentDescription="@string/now_back"/>
+                    <ImageButton android:id="@+id/quickNowPlay" style="@style/QuickNowButton" android:src="@drawable/ic_now_pause" android:contentDescription="@string/now_pause"/>
+                    <ImageButton android:id="@+id/quickNowNext" style="@style/QuickNowButton" android:src="@drawable/ic_now_next" android:contentDescription="@string/now_next"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <!-- panel_notifications: only while there are any. -->
+        <LinearLayout android:id="@+id/quickNoticesBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+            android:orientation="vertical" android:padding="4dp" android:background="@drawable/quick_group" android:visibility="gone">
+            <TextView android:id="@+id/quickNotices" style="@style/QuickLine" android:layout_height="40dp" android:drawableStart="@drawable/ic_quick_bell"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/quickTiles" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
             android:clipChildren="false" android:clipToPadding="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:clipChildren="false" android:layout_marginBottom="8dp">
             <LinearLayout android:id="@+id/quickSaver" style="@style/QuickTile" android:contentDescription="@string/quick_saver" android:background="@drawable/quick_scenic_tile">
@@ -59,11 +91,14 @@
                 <ImageView style="@style/QuickIcon" android:src="@drawable/ic_quick_bt"/>
             </LinearLayout>
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="5dp"
+        </LinearLayout>
+        <TextView android:id="@+id/quickMine" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="5dp"
             android:paddingEnd="5dp" android:layout_marginTop="8dp" android:layout_marginBottom="7dp"
             android:text="@string/quick_myglass" android:textSize="15sp" android:textColor="#B9D9DE" android:fontFamily="@string/font_medium"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
             android:clipChildren="false" android:clipToPadding="false" android:padding="4dp" android:background="@drawable/quick_group">
+            <TextView android:id="@+id/quickUpdate" style="@style/QuickLine" android:drawableStart="@drawable/ic_menu_update" android:visibility="gone"/>
+            <View android:id="@+id/quickUpdateLine" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="48dp" android:layout_marginEnd="12dp" android:background="#254E6078" android:importantForAccessibility="no" android:visibility="gone"/>
             <TextView android:id="@+id/quickDisplay" style="@style/QuickLine" android:drawableStart="@drawable/ic_picture" android:text="@string/quick_picture"/>
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="48dp" android:layout_marginEnd="12dp" android:background="#254E6078" android:importantForAccessibility="no"/>
             <TextView android:id="@+id/quickApps" style="@style/QuickLine" android:drawableStart="@drawable/ic_apps" android:text="@string/quick_apps"/>

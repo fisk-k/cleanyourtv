@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A button of the quick panel that its owner has put there (PanelTiles). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/QuickTile">
+    <TextView android:id="@+id/moreLabel" style="@style/QuickLabel" android:layout_width="0dp" android:layout_weight="1" android:maxLines="2"/>
+    <ImageView android:id="@+id/moreIcon" style="@style/QuickIcon"/>
+</LinearLayout>

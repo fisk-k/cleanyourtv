@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- At the top, clear of the TV's keyboard. Each text's tag is its weight in the launcher's typeface (CityActivity.wear). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FA0C1725"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="72dp"
+    android:paddingTop="30dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView style="@style/Words" android:layout_width="0dp" android:layout_weight="1" android:tag="light"
+            android:fontFamily="sans-serif-light" android:letterSpacing="-0.02" android:text="@string/title" android:textSize="36sp" />
+        <TextView android:id="@+id/forget" style="@style/Pill" android:layout_marginEnd="12dp" android:tag="medium" android:text="@string/forget" />
+        <TextView android:id="@+id/units" style="@style/Pill" android:tag="medium" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/city"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/field"
+        android:defaultFocusHighlightEnabled="false"
+        android:hint="@string/hint"
+        android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+        android:importantForAutofill="no"
+        android:inputType="textPostalAddress|textCapWords"
+        android:paddingHorizontal="22dp"
+        android:singleLine="true"
+        android:tag="regular"
+        android:textColor="#FFFFFFFF"
+        android:textColorHint="#80F0FAFF"
+        android:textSize="20sp" />
+
+    <LinearLayout
+        android:id="@+id/found"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical" />
+
+    <TextView android:id="@+id/note" style="@style/Words" android:layout_marginTop="10dp" android:tag="regular"
+        android:text="@string/about" android:textColor="#FFC6D8E6" android:textSize="15sp" />
+</LinearLayout>

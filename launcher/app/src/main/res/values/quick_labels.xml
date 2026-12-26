@@ -6,4 +6,27 @@
     <string name="quick_timer_off">Off</string>
     <string name="quick_timer_soon">The TV turns off in 1 minute</string>
     <string name="quick_timer_minutes" translatable="false">%d min</string>
+    <string name="quick_power">Power</string>
+    <string name="quick_power_off">Turn off now</string>
+    <string name="status_no_internet">No internet</string>
+    <string name="status_update">New version</string>
+    <string name="quick_update">Update to %s</string>
+    <string name="status_headphones">Sound goes to headphones</string>
+    <string name="status_remote">Remote %d%%</string>
+    <string name="now_play">Play</string>
+    <string name="now_pause">Pause</string>
+    <string name="now_back">Previous</string>
+    <string name="now_next">Next</string>
+    <plurals name="quick_notices">
+        <item quantity="one">%d notification</item>
+        <item quantity="other">%d notifications</item>
+    </plurals>
+    <string name="quick_notices_title">Notifications</string>
+    <string name="quick_notices_clear">Clear all</string>
+    <string name="panel_replace">Replace with</string>
+    <string name="panel_remove">Take away</string>
+    <string name="panel_add">Add a button</string>
+    <string name="panel_usual">Original buttons</string>
+    <string name="panel_move_hint">Move it with the arrows, OK to leave it</string>
+    <string name="recent_apps">Recent apps</string>
 </resources>

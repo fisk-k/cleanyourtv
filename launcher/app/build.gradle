@@ -13,8 +13,9 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 17
-        versionName '3.8'
+        // MyGlass counts its own versions: CleanYourTV's number times a hundred, and up from there with each one published.
+        versionCode 1701
+        versionName '3.8.1'
         // BOOT_LISTING=1 (build-and-install): builds BootListing enabled, for Hisense's Launch Management (#3304).
         manifestPlaceholders = [
             bootListing: providers.gradleProperty('bootListing').getOrElse('false'),

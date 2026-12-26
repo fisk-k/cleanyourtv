@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The weather, as Home draws it: Some cloud by day. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:pivotX="12" android:pivotY="12" android:scaleX="0.7" android:scaleY="0.7" android:translateX="4" android:translateY="-3.6">
+        <path android:fillColor="#FFFFD98A" android:pathData="M12,7.3a4.7,4.7 0,1 1,0 9.4a4.7,4.7 0,1 1,0 -9.4z" />
+        <path android:strokeColor="#FFFFD98A" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,2.4v1.8M12,19.8v1.8M2.4,12h1.8M19.8,12h1.8M5.2,5.2l1.3,1.3M17.5,17.5l1.3,1.3M5.2,18.8l1.3,-1.3M17.5,6.5l1.3,-1.3" />
+    </group>
+    <group android:translateY="1.4" android:translateX="-0.8">
+        <path android:fillColor="#FFF0FAFF" android:pathData="M7.2,18.5a4.4,4.4 0,0 1,-0.4 -8.78a5.9,5.9 0,0 1,11.3 1.1a3.9,3.9 0,0 1,-0.6 7.68z" />
+    </group>
+</vector>

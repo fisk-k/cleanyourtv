@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Actualizaciones de MyGlass</string>
+    <string name="looking">Buscando una versión nueva…</string>
+    <string name="none">MyGlass está al día</string>
+    <string name="none_text">Tienes la versión %s. La tele busca una nueva una vez al día, con Inicio en pantalla.</string>
+    <string name="ready">MyGlass %s está lista</string>
+    <string name="install">Instalar</string>
+    <string name="later">Ahora no</string>
+    <string name="close">Cerrar</string>
+    <string name="stop">Parar</string>
+    <string name="again">Volver a probar</string>
+    <string name="allow">Abrir ese ajuste</string>
+    <string name="allow_text">Android quiere saber, una sola vez, si esta app puede instalar otras. Actívalo en «Actualizaciones de MyGlass» y vuelve. Solo acepta lo que está firmado con la misma clave que tu launcher.</string>
+    <string name="allow_nowhere">Esta tele no tiene pantalla para permitirlo.</string>
+    <string name="bringing">Bajando MyGlass %s</string>
+    <string name="asks">Android pregunta antes de poner cada una: %1$d de %2$d.</string>
+    <string name="done">MyGlass %s ya está puesta</string>
+    <string name="failed">No se ha instalado</string>
+    <string name="no_answer">GitHub no contesta</string>
+    <string name="no_answer_text">Comprueba la conexión de la tele y vuelve a probar.</string>
+    <string name="wrong">Lo que ha llegado no es lo que se publicó, así que no se ha instalado nada.</string>
+    <string name="refused">Android no la ha aceptado: %s</string>
+    <string name="foreign">Nada para este launcher</string>
+    <string name="foreign_text">Lo compiló otra persona, y las versiones publicadas solo van encima de las que llevan su misma firma.</string>
+</resources>

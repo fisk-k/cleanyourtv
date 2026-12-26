@@ -39,4 +39,11 @@
         <item name="android:textColor">@color/quick_ink</item><item name="android:textSize">15sp</item>
         <item name="android:fontFamily">@string/font_medium</item>
     </style>
+    <!-- A playback button on the card of what plays. -->
+    <style name="QuickNowButton">
+        <item name="android:layout_width">46dp</item><item name="android:layout_height">match_parent</item>
+        <item name="android:layout_marginEnd">6dp</item><item name="android:background">@drawable/quick_now_button</item>
+        <item name="android:padding">7dp</item><item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/quick_ink</item><item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
 </resources>

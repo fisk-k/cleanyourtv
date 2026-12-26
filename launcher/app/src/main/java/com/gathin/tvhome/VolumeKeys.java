@@ -51,7 +51,7 @@ final class VolumeKeys {
         step = new Runnable() {
             @Override
             public void run() {
-                audio.adjustVolume(direction, AudioManager.FLAG_SHOW_UI);
+                audio.adjustVolume(direction, AudioManager.FLAG_SHOW_UI);   // with volume_bar too: both bars then go together
                 handler.postDelayed(this, REPEAT_INTERVAL_MS);
             }
         };

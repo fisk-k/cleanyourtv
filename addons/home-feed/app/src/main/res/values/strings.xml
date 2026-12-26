@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Home feed</string>
+    <string name="title">Weather</string>
+    <string name="hint">City</string>
+    <string name="about">The city goes to Open-Meteo, which tells the weather and asks for no account.</string>
+    <string name="nothing">No city begins like that.</string>
+    <string name="no_network">Open-Meteo does not answer. Check the TV\'s connection and try again.</string>
+    <string name="celsius">Degrees: Celsius</string>
+    <string name="fahrenheit">Degrees: Fahrenheit</string>
+    <string name="forget">Forget the city</string>
+</resources>

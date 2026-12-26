@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import java.util.function.IntSupplier;
 import java.util.function.ObjIntConsumer;
 
@@ -48,13 +49,14 @@ public final class LauncherSettingsActivity extends Activity {
      * Asks another app for pictures, so this one needs no network: docs/launcher.md, "Adding wallpapers". It gets the
      * size a picture fills on Home as the int extras width and height, and answers with their content addresses.
      */
-    private static final String ADD_PICTURES = "com.gathin.tvhome.action.ADD_PICTURES";
-    private static final int ADD_REQUEST = 1;
+    static final String ADD_PICTURES = "com.gathin.tvhome.action.ADD_PICTURES";
+    private static final int ADD_REQUEST = 1, FEED_REQUEST = 2;
     private static final int[] DOCK_OPACITIES = {100, 70, 50, 30};
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private static final int[] ROTATION_MINUTES = {0, 5, 15, 30, 60, 180, 1440};
     private static final int[] WALLPAPER_DIMS = {0, 15, 30, 45, 60};
     private static final int[] IDLE_MINUTES = {0, 2, 4, 10, 30};
+    private static final int[] IDLE_PICTURE_SECONDS = {0, 10, 20, 40, 60};
 
     private interface Save {
         void to(SharedPreferences.Editor editor);
@@ -102,6 +104,8 @@ public final class LauncherSettingsActivity extends Activity {
         setContentView(R.layout.activity_launcher_settings);
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         config = Config.load(this);
+        Sounds.turn(this, config.extras.navSounds);
+        Sounds.watch(getWindow().getDecorView());
         fades = config.animations && !config.reducedMotion;
         dp = getResources().getDisplayMetrics().density;
         backdrop = findViewById(R.id.settingsBackdrop);
@@ -140,9 +144,15 @@ public final class LauncherSettingsActivity extends Activity {
             findViewById(R.id.clockFloatingChoice).setVisibility(View.GONE);
         }
         toggle(R.id.clockPicturesChoice, "clock_wallpaper", () -> config.clockWallpaper);
+        toggle(R.id.clockDepthChoice, Extras.DEPTH_KEY, () -> config.extras.clockDepth);
+        if (config.extras.horizons.isEmpty() || findViewById(R.id.clockFloatingChoice).getVisibility() != View.VISIBLE) {
+            findViewById(R.id.clockDepthChoice).setVisibility(View.GONE);
+        }
         group(chips(R.id.clockIdle, IDLE_MINUTES, n -> n == 0 ? getString(R.string.off) : duration(n)),
                 () -> indexOf(IDLE_MINUTES, config.homeIdleClockMinutes),
                 (e, i) -> e.putInt(Config.IDLE_CLOCK_KEY, IDLE_MINUTES[i]));
+
+        setUpExtras();
 
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
@@ -181,8 +191,103 @@ public final class LauncherSettingsActivity extends Activity {
                 open(new Intent(this, HomeSettingsActivity.class)));
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
+        findViewById(R.id.updatesChoice).setVisibility(Updates.there(this) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.updatesChoice).setOnClickListener(v -> open(Updates.screen()));
         refresh();
         setUpSections(state == null ? 0 : state.getInt(SECTION, 0));
+    }
+
+    /** MyGlass's own switches; the launcher's plain look has nothing of what they change. */
+    private void setUpExtras() {
+        if (!config.coolGlass) {
+            for (int id : new int[] {R.id.byLightChoice, R.id.idlePictureGroup, R.id.tintChoice, R.id.statusChoice, R.id.tiltChoice,
+                    R.id.soundsChoice, R.id.nowChoice, R.id.recentChoice, R.id.noticesChoice, R.id.continueChoice, R.id.contentChoice,
+                    R.id.weatherChoice, R.id.cityChoice, R.id.lookChoice, R.id.phoneRemoteChoice, R.id.volumeBarChoice}) findViewById(id).setVisibility(View.GONE);
+            return;
+        }
+        findViewById(R.id.lookChoice).setOnClickListener(v -> {
+            startActivity(new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LOOK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        });
+        toggle(R.id.byLightChoice, Extras.BY_LIGHT_KEY, () -> config.extras.wallpaperByLight);
+        group(chips(R.id.idlePicture, IDLE_PICTURE_SECONDS, n -> n == 0 ? getString(R.string.off) : getString(R.string.setting_seconds, n)),
+                () -> indexOf(IDLE_PICTURE_SECONDS, config.extras.idlePictureSeconds),
+                (e, i) -> e.putInt(Extras.IDLE_PICTURE_KEY, IDLE_PICTURE_SECONDS[i]));
+        toggle(R.id.tintChoice, Extras.TINT_KEY, () -> config.extras.wallpaperTint);
+        toggle(R.id.statusChoice, Extras.STATUS_KEY, () -> config.extras.statusIcons);
+        toggle(R.id.tiltChoice, Extras.TILT_KEY, () -> config.extras.tileTilt);
+        toggle(R.id.soundsChoice, Extras.SOUNDS_KEY, () -> config.extras.navSounds);
+        rows.add(() -> Sounds.turn(this, config.extras.navSounds));
+        toggle(R.id.recentChoice, Extras.RECENT_KEY, () -> config.extras.recentApps);
+        // Both need the notification access that only a computer can give on a TV: without it they would do nothing.
+        boolean access = NowPlaying.allowed(this);
+        toggle(R.id.nowChoice, Extras.NOW_KEY, () -> config.extras.nowPlaying);
+        toggle(R.id.noticesChoice, Extras.NOTICES_KEY, () -> config.extras.panelNotifications);
+        findViewById(R.id.nowChoice).setVisibility(access ? View.VISIBLE : View.GONE);
+        findViewById(R.id.noticesChoice).setVisibility(access ? View.VISIBLE : View.GONE);
+        // Drawn by the key helper: without it there is no window that goes over Android's own bar.
+        toggle(R.id.volumeBarChoice, Extras.VOLUME_KEY, () -> config.extras.volumeBar);
+        rows.add(() -> VolumeBar.prepare(HomeKeyService.running, config));
+        findViewById(R.id.volumeBarChoice).setVisibility(HomeKeyService.running != null ? View.VISIBLE : View.GONE);
+        toggle(R.id.phoneRemoteChoice, Extras.REMOTE_KEY, () -> config.extras.phoneRemote);
+        rows.add(() -> PhoneRemote.prepare(HomeKeyService.running, config));
+        findViewById(R.id.phoneRemoteChoice).setOnClickListener(v -> {
+            boolean on = !config.extras.phoneRemote;
+            save(e -> e.putBoolean(Extras.REMOTE_KEY, on));
+            if (on) askAddOn(new Intent(PhoneRemote.ACTION));   // the code to scan, at once: its button is still to be put in the panel
+        });
+        boolean phone = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && HomeKeyService.running != null
+                && new Intent(PhoneRemote.ACTION).resolveActivity(getPackageManager()) != null;
+        findViewById(R.id.phoneRemoteChoice).setVisibility(phone ? View.VISIBLE : View.GONE);
+        setUpFeed();
+    }
+
+    /** What the Home feed add-on brings: not here without it. Switched on for the first time, each asks for what it needs. */
+    private void setUpFeed() {
+        boolean there = HomeFeed.there(this);
+        for (int id : new int[] {R.id.continueChoice, R.id.weatherChoice, R.id.cityChoice}) {
+            findViewById(id).setVisibility(there ? View.VISIBLE : View.GONE);
+        }
+        // What was last played in an app needs no add-on, only the access that now_playing has (Played).
+        findViewById(R.id.contentChoice).setVisibility(there || NowPlaying.allowed(this) ? View.VISIBLE : View.GONE);
+        feedToggle(R.id.contentChoice, Extras.APP_CONTENT_KEY, () -> config.extras.appContent, HomeFeed.ACCESS_ACTION, state -> state.access);
+        rows.add(() -> Played.prepare(this));
+        if (!there) return;
+        feedToggle(R.id.continueChoice, Extras.CONTINUE_KEY, () -> config.extras.continueWatching, HomeFeed.ACCESS_ACTION, state -> state.access);
+        feedToggle(R.id.weatherChoice, Extras.WEATHER_KEY, () -> config.extras.homeWeather, HomeFeed.CITY_ACTION, state -> state.city != null);
+        findViewById(R.id.cityChoice).setOnClickListener(v -> askFeed(HomeFeed.CITY_ACTION));
+    }
+
+    /** @param has whether the add-on needs nothing more for this; if it does, {@code ask} opens where to give it */
+    private void feedToggle(int id, String key, BooleanSupplier on, String ask, Predicate<HomeFeed.State> has) {
+        toggle(id, key, on);
+        findViewById(id).setOnClickListener(v -> {
+            boolean now = !on.getAsBoolean();
+            save(e -> e.putBoolean(key, now));
+            if (now) HomeFeed.of(this).state(state -> {
+                if (state != null && !has.test(state) && !isDestroyed()) askFeed(ask);
+            });
+        });
+    }
+
+    /** For a result it does not give: only so does the add-on know who opens its screen, and wear this one's typeface. */
+    private void askFeed(String action) {
+        askAddOn(new Intent(action).setPackage(HomeFeed.PACKAGE));
+    }
+
+    private void askAddOn(Intent screen) {
+        try {
+            startActivityForResult(screen, FEED_REQUEST);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showCity() {
+        TextView row = findViewById(R.id.cityChoice);
+        if (row.getVisibility() == View.VISIBLE) HomeFeed.of(this).state(state -> row.setText(state == null || state.city == null
+                ? getString(R.string.weather_city) : getString(R.string.weather_city_is, state.city)));
     }
 
     @Override
@@ -588,6 +693,7 @@ public final class LauncherSettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (aside) stepAside(false);
+        showCity();
     }
 
     @Override
@@ -673,6 +779,9 @@ public final class LauncherSettingsActivity extends Activity {
             }
             if (bitmap != null) {
                 android.util.DisplayMetrics screen = getResources().getDisplayMetrics();
+                Tone before = Tone.inForce();
+                Tone.use(config.extras.wallpaperTint && config.coolGlass ? Tone.read(bitmap) : null);
+                if (Tone.inForce() != before) Tone.redraw((View) backdrop.getParent());
                 frost = Frost.of(bitmap, screen.widthPixels, screen.heightPixels);
                 for (LiquidGlass pane : panes) pane.behind(frost, fades);
             }

@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">MyGlass updates</string>
+    <string name="looking">Looking for a new version…</string>
+    <string name="none">MyGlass is up to date</string>
+    <string name="none_text">You have version %s. The TV looks for a new one once a day, while Home is on screen.</string>
+    <string name="ready">MyGlass %s is ready</string>
+    <string name="install">Install</string>
+    <string name="later">Not now</string>
+    <string name="close">Close</string>
+    <string name="stop">Stop</string>
+    <string name="again">Try again</string>
+    <string name="allow">Open that setting</string>
+    <string name="allow_text">Android wants to know, once, whether this app may install others. Switch it on for “MyGlass updates” and come back. It only takes what is signed with the key your launcher is signed with.</string>
+    <string name="allow_nowhere">This TV has no screen to allow it on.</string>
+    <string name="bringing">Bringing MyGlass %s</string>
+    <string name="asks">Android asks before it puts each one in: %1$d of %2$d.</string>
+    <string name="done">MyGlass %s is in</string>
+    <string name="failed">It did not go in</string>
+    <string name="no_answer">GitHub does not answer</string>
+    <string name="no_answer_text">Check the TV\'s connection and try again.</string>
+    <string name="wrong">What came down is not what was published, so nothing was installed.</string>
+    <string name="refused">Android did not take it: %s</string>
+    <string name="foreign">Nothing for this launcher</string>
+    <string name="foreign_text">It was built by somebody else, and the published versions only go over the ones they were signed with.</string>
+</resources>

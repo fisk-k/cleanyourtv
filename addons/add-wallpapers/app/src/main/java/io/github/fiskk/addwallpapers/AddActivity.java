@@ -34,7 +34,8 @@ import java.util.List;
 
 /**
  * A code for the phone's camera, and the pictures the phone sends as they arrive. OK or Back hands them to the launcher
- * that opened this screen; if the remote's Home button closes it, they wait here for the next time.
+ * that opened this screen; if the remote's Home button closes it, they wait here for the next time. The launcher may ask
+ * for one picture for something of its own, such as an app: the extra "for" says what it is.
  */
 public final class AddActivity extends Activity implements DropServer.Listener {
     private static final String TAG = "AddWallpapers";
@@ -46,6 +47,9 @@ public final class AddActivity extends Activity implements DropServer.Listener {
     private DropServer server;
     private byte[] page;
     private int count;
+    /** One picture is asked for: of several, the last one counts. */
+    private boolean single;
+    private File folder;
     private float dp;
     private TextView[] steps;
     private LinearLayout row;
@@ -62,11 +66,25 @@ public final class AddActivity extends Activity implements DropServer.Listener {
         row = findViewById(R.id.row);
         keep = findViewById(R.id.keep);
         keep.setOnClickListener(v -> hand());
-        wearLaunchersType();
+        wearLaunchersType(this, findViewById(R.id.screen));
 
         DisplayMetrics screen = getResources().getDisplayMetrics();
-        page = page(size("width", screen.widthPixels), size("height", screen.heightPixels));
-        shelf = new DropServer.Shelf(PictureProvider.waiting(this));
+        String one = getIntent().getStringExtra("for");
+        single = one != null && !one.trim().isEmpty();
+        if (single) {
+            one = one.trim().substring(0, Math.min(40, one.trim().length()));
+            ((TextView) findViewById(R.id.title)).setText(getString(R.string.for_one, one));
+            ((TextView) findViewById(R.id.choose)).setText(R.string.step_choose_one);
+            ((TextView) findViewById(R.id.use)).setText(R.string.step_use);
+            findViewById(R.id.screen).setBackgroundColor(0xF00C1725);   // over Home, whose apps would show through the words
+        }
+        page = page(size("width", screen.widthPixels), size("height", screen.heightPixels), single ? one : "");
+        // What waits from another time was sent as wallpapers: it is not for this.
+        File folder = PictureProvider.waiting(this);
+        if (single) folder = new File(folder.getParentFile(), "one");
+        if (single) clear(folder);
+        this.folder = folder;
+        shelf = new DropServer.Shelf(folder);
         List<File> waiting = shelf.pictures();
         new Thread(() -> {
             for (File picture : waiting) onPicture(picture);
@@ -111,16 +129,21 @@ public final class AddActivity extends Activity implements DropServer.Listener {
         return asked >= 320 && asked <= 4096 ? asked : screen;
     }
 
-    private byte[] page(int width, int height) {
+    private byte[] page(int width, int height, String one) {
+        return raw(this, R.raw.page).replace("{{WIDTH}}", String.valueOf(width)).replace("{{HEIGHT}}", String.valueOf(height))
+                .replace("{{FOR}}", Door.quoted(one)).getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** One of this app's own pages. */
+    static String raw(Context context, int page) {
         ByteArrayOutputStream text = new ByteArrayOutputStream();
-        try (InputStream in = getResources().openRawResource(R.raw.page)) {
+        try (InputStream in = context.getResources().openRawResource(page)) {
             byte[] block = new byte[8192];
             for (int n; (n = in.read(block)) > 0; ) text.write(block, 0, n);
         } catch (IOException e) {
             throw new IllegalStateException(e);   // it is part of this app
         }
-        return new String(text.toByteArray(), StandardCharsets.UTF_8).replace("{{WIDTH}}", String.valueOf(width))
-                .replace("{{HEIGHT}}", String.valueOf(height)).getBytes(StandardCharsets.UTF_8);
+        return new String(text.toByteArray(), StandardCharsets.UTF_8);
     }
 
     // ---- what the phone does ------------------------------------------------------------------------
@@ -160,6 +183,7 @@ public final class AddActivity extends Activity implements DropServer.Listener {
                     new AutoTransition().setOrdering(AutoTransition.ORDERING_TOGETHER).setDuration(420).setInterpolator(ARRIVE));
             received.setVisibility(View.VISIBLE);
         }
+        if (single) row.removeAllViews();
         ImageView tile = new ImageView(this);
         tile.setScaleType(ImageView.ScaleType.CENTER_CROP);
         tile.setBackgroundResource(R.drawable.tile);
@@ -174,7 +198,8 @@ public final class AddActivity extends Activity implements DropServer.Listener {
         tile.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(460).setInterpolator(new OvershootInterpolator(1.6f)).start();
         HorizontalScrollView scroll = (HorizontalScrollView) row.getParent();
         row.post(() -> scroll.smoothScrollTo(row.getWidth(), 0));
-        keep.setText(getString(R.string.keep, ++count));
+        count++;
+        keep.setText(single ? getString(R.string.use) : getString(R.string.keep, count));
         keep.requestFocus();
     }
 
@@ -194,7 +219,7 @@ public final class AddActivity extends Activity implements DropServer.Listener {
         LATER.removeCallbacksAndMessages(null);
         if (getCallingPackage() != null) {
             clear(lent);
-            ClipData pictures = PictureProvider.waiting(this).renameTo(lent) ? clip(new DropServer.Shelf(lent).pictures()) : null;
+            ClipData pictures = folder.renameTo(lent) ? clip(new DropServer.Shelf(lent).pictures()) : null;
             if (pictures != null) {
                 Intent answer = new Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 answer.setClipData(pictures);
@@ -231,12 +256,12 @@ public final class AddActivity extends Activity implements DropServer.Listener {
     }
 
     /** The launcher's own typeface, so this screen looks like one of its own; the system's if it has none to lend. */
-    private void wearLaunchersType() {
-        String launcher = getCallingPackage();
+    static void wearLaunchersType(Activity screen, ViewGroup texts) {
+        String launcher = screen.getCallingPackage();
         if (launcher == null) return;
         try {
-            Context context = createPackageContext(launcher, 0);
-            wear((ViewGroup) findViewById(R.id.screen), context.getResources(), launcher);
+            Context context = screen.createPackageContext(launcher, 0);
+            wear(texts, context.getResources(), launcher);
         } catch (Exception notLent) {
             Log.i(TAG, "No typeface from " + launcher);
         }

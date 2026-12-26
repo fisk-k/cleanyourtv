@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Contenido de Inicio</string>
+    <string name="title">El tiempo</string>
+    <string name="hint">Ciudad</string>
+    <string name="about">La ciudad se envía a Open-Meteo, que da el tiempo sin pedir cuenta.</string>
+    <string name="nothing">Ninguna ciudad empieza así.</string>
+    <string name="no_network">Open-Meteo no responde. Revisa la conexión de la tele y prueba otra vez.</string>
+    <string name="celsius">Grados: Celsius</string>
+    <string name="fahrenheit">Grados: Fahrenheit</string>
+    <string name="forget">Olvidar la ciudad</string>
+</resources>

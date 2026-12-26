@@ -45,8 +45,9 @@
             <TextView android:id="@+id/navGeneral" style="@style/SettingsNav" android:text="@string/settings_system" android:drawableStart="@drawable/ic_settings" />
         </LinearLayout>
 
-        <ScrollView
+        <com.gathin.tvhome.RoomyScroll
             android:id="@+id/settingsPages"
+            android:fadingEdgeLength="26dp"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="40dp"
@@ -83,11 +84,19 @@
                         <LinearLayout style="@style/SettingsGroup" android:layout_marginTop="12dp">
                             <TextView android:id="@+id/shuffleChoice" style="@style/Switch.SettingsRow" android:text="@string/wallpaper_shuffle" />
                             <TextView android:id="@+id/captionsChoice" style="@style/Switch.SettingsRow" android:text="@string/wallpaper_names" />
+                            <TextView android:id="@+id/byLightChoice" style="@style/Switch.SettingsRow" android:text="@string/wallpaper_by_light_label" />
                         </LinearLayout>
                     </LinearLayout>
                     <LinearLayout android:id="@+id/dimGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                         <TextView style="@style/SettingsCaption" android:text="@string/wallpaper_dim_label" />
                         <LinearLayout android:id="@+id/wallpaperDim" style="@style/SettingsChoices" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/idlePictureGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                        <TextView style="@style/SettingsCaption" android:text="@string/wallpaper_alone" />
+                        <LinearLayout android:id="@+id/idlePicture" style="@style/SettingsChoices" />
+                        <LinearLayout style="@style/SettingsGroup" android:layout_marginTop="12dp">
+                            <TextView android:id="@+id/tintChoice" style="@style/Switch.SettingsRow" android:text="@string/wallpaper_tint_label" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -118,6 +127,15 @@
                     <LinearLayout style="@style/SettingsGroup" android:layout_marginTop="16dp">
                         <TextView android:id="@+id/greetingChoice" style="@style/Switch.SettingsRow" android:text="@string/home_greeting" />
                         <TextView android:id="@+id/statsChoice" style="@style/Switch.SettingsRow" android:text="@string/home_stats" />
+                        <TextView android:id="@+id/statusChoice" style="@style/Switch.SettingsRow" android:text="@string/status_icons_label" />
+                        <TextView android:id="@+id/tiltChoice" style="@style/Switch.SettingsRow" android:text="@string/tile_tilt_label" />
+                        <TextView android:id="@+id/nowChoice" style="@style/Switch.SettingsRow" android:text="@string/now_playing_label" />
+                        <TextView android:id="@+id/recentChoice" style="@style/Switch.SettingsRow" android:text="@string/recent_apps_label" />
+                        <TextView android:id="@+id/continueChoice" style="@style/Switch.SettingsRow" android:text="@string/continue_watching_label" />
+                        <TextView android:id="@+id/contentChoice" style="@style/Switch.SettingsRow" android:text="@string/app_content_label" />
+                        <TextView android:id="@+id/weatherChoice" style="@style/Switch.SettingsRow" android:text="@string/home_weather_label" />
+                        <TextView android:id="@+id/cityChoice" style="@style/SettingsRow" android:text="@string/weather_city" />
+                        <TextView android:id="@+id/lookChoice" style="@style/SettingsRow" android:text="@string/look_live" />
                         <TextView android:id="@+id/reorderChoice" style="@style/SettingsRow" android:text="@string/reorder" android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
@@ -135,6 +153,7 @@
                         <TextView android:id="@+id/clockBackChoice" style="@style/Switch.SettingsRow" android:text="@string/clock_back" />
                         <TextView android:id="@+id/clockFloatingChoice" style="@style/Switch.SettingsRow" android:text="@string/clock_floating" />
                         <TextView android:id="@+id/clockPicturesChoice" style="@style/Switch.SettingsRow" android:text="@string/clock_pictures" />
+                        <TextView android:id="@+id/clockDepthChoice" style="@style/Switch.SettingsRow" android:text="@string/clock_depth_label" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -142,11 +161,16 @@
                     <LinearLayout style="@style/SettingsGroup" android:layout_marginTop="0dp">
                         <TextView android:id="@+id/animationsChoice" style="@style/Switch.SettingsRow" android:text="@string/animations_label" />
                         <TextView android:id="@+id/advancedChoice" style="@style/Switch.SettingsRow" android:text="@string/advanced_effects" />
+                        <TextView android:id="@+id/soundsChoice" style="@style/Switch.SettingsRow" android:text="@string/nav_sounds_label" />
+                        <TextView android:id="@+id/noticesChoice" style="@style/Switch.SettingsRow" android:text="@string/panel_notifications_label" />
+                        <TextView android:id="@+id/volumeBarChoice" style="@style/Switch.SettingsRow" android:text="@string/volume_bar_label" />
+                        <TextView android:id="@+id/phoneRemoteChoice" style="@style/Switch.SettingsRow" android:text="@string/phone_remote_label" />
                         <TextView android:id="@+id/openOnStartChoice" style="@style/SettingsRow" android:visibility="gone" />
                     </LinearLayout>
                     <LinearLayout style="@style/SettingsGroup" android:layout_marginTop="16dp">
                         <TextView android:id="@+id/defaultHomeChoice" style="@style/SettingsRow" android:text="@string/home_settings" />
                         <TextView android:id="@+id/tvSettingsChoice" style="@style/SettingsRow" android:text="@string/tv_settings" />
+                        <TextView android:id="@+id/updatesChoice" style="@style/SettingsRow" android:text="@string/updates_label" android:visibility="gone" />
                         <TextView android:id="@+id/followThemeChoice" style="@style/SettingsRow" android:text="@string/follow_theme" />
                     </LinearLayout>
                     <!-- What the focused row does, where its name does not say enough. -->
@@ -155,6 +179,6 @@
                         android:fontFamily="@string/font_regular" android:textSize="15sp" />
                 </LinearLayout>
             </FrameLayout>
-        </ScrollView>
+        </com.gathin.tvhome.RoomyScroll>
     </LinearLayout>
 </FrameLayout>

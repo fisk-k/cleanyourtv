@@ -73,6 +73,12 @@ and preview channels. They live in the TV provider, behind `TvContract.WatchNext
   YouTube's "personalised" row and Spotify's single row (podcast episodes, unchanged over a day) to be generic
   rather than their accounts' picks; the TV has two YouTube and two Spotify accounts. Posters were `https://`
   apart from two `content://` and two `android.resource://`.
+- **Seen on a Challenger 2K** (KTC, MediaTek mt5867, Google TV 14, `UKN7.260716.013`) with the stock launcher disabled, the same kind of
+  test build saw 2 Watch Next rows, both Crunchyroll's: `watch_next_type` 0, with `episode_title`, position and duration.
+  There were 5 channels, every one `browsable` 0, and 69 preview programs: Crunchyroll 20 ("Most Popular"), Stremio 34 in
+  "Continue Watching", "Library - Movies" and "Library - Series", and Spotify 15 (its charts). Every poster was `https://`.
+  Disney+ and TizenTube, a YouTube client, had nothing visible. This is what the [Home feed](../addons/home-feed/) add-on
+  was written against: it takes a channel called "Continue Watching", in several languages, for what is half watched.
 
 Source: `createSqlParams()` in `packages/providers/TvProvider/src/com/android/providers/tv/TvProvider.java`
 (AOSP) holds the `READ_TV_LISTINGS` and `searchable` logic; both permissions are defined in that

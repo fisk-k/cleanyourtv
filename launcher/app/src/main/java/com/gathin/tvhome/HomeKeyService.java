@@ -102,6 +102,8 @@ public class HomeKeyService extends AccessibilityService {
     private boolean steppingOut;
     /** The quick panel's sleep timer; null until it is first used. */
     private SleepTimer sleepTimer;
+    /** A link that an app is to be given once more; null when there is none. See {@link #sendAgain}. */
+    private Runnable again;
     /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
     static HomeKeyService running;
     /** true: Restart row opens com.android.tv.settings About page instead of GLOBAL_ACTION_POWER_DIALOG (#4932). */
@@ -153,6 +155,7 @@ public class HomeKeyService extends AccessibilityService {
     public void onDestroy() {
         if (running == this) running = null;
         if (sleepTimer != null) sleepTimer.cancel();
+        forgetLink();
         handler.removeCallbacks(recheckRedirect);
         handler.removeCallbacks(stockHomeBack);
         RemoteKeys.frontPackage = "";
@@ -168,6 +171,7 @@ public class HomeKeyService extends AccessibilityService {
         }
         if (gamepads != null) gamepads.stop();
         if (consumeVolumeKeys) VolumeKeys.stop();
+        VolumeBar.stop();
         super.onDestroy();
     }
 
@@ -264,6 +268,8 @@ public class HomeKeyService extends AccessibilityService {
             if (config.keyFilter) info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             setServiceInfo(info);
         }
+        PhoneRemote.prepare(this, config);
+        VolumeBar.prepare(this, config);
         if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
         armStandbyExit();
         holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
@@ -296,6 +302,9 @@ public class HomeKeyService extends AccessibilityService {
                 && event.getKeyCode() != KeyEvent.KEYCODE_POWER && event.getKeyCode() != KeyEvent.KEYCODE_WAKEUP) {
             powerOnUntil = 0;
         }
+        if (again != null && event.getAction() == KeyEvent.ACTION_DOWN
+                && VolumeKeys.direction(event.getKeyCode()) == 0 && event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_MUTE) forgetLink();
+        VolumeBar.pressed(event);
         if (consumeVolumeKeys && VolumeKeys.handle(this, event)) return true;
         // A scancode entry is more specific than any keycode, so it goes first.
         if (RemoteKeys.handle(this, event, inFront(appScancodes, frontAppScancodes, event.getScanCode()),
@@ -524,6 +533,41 @@ public class HomeKeyService extends AccessibilityService {
         service.handler.removeCallbacks(service.recheckRedirect);
     }
 
+    /** When an app that started from nothing is there for a link: mostly by the first of these, on a busy TV by the second. */
+    private static final long[] AGAIN_MS = {7_500, 14_000};
+
+    /**
+     * Gives an app the link it was just opened with again, once it is up. TizenTube reads the first one twice as it starts,
+     * finds it gone the second time and stays on its front page; one that comes later it follows. Any button pressed
+     * meanwhile ends this: whoever pressed it is already somewhere else. So does whatever the app has begun to play, since
+     * the buttons of a remote on the phone do not come through here.
+     */
+    static void sendAgain(Intent link) {
+        HomeKeyService service = running;
+        if (service == null || !Config.current(service).keyFilter) return;
+        service.forgetLink();
+        service.sendAgain(link, 0);
+    }
+
+    private void sendAgain(Intent link, int turn) {
+        again = () -> {
+            again = null;
+            if (Played.busy(link.getPackage())) return;
+            try {
+                startActivity(link);
+            } catch (ActivityNotFoundException | SecurityException gone) {
+                return;   // it opened once: nothing is lost
+            }
+            if (turn + 1 < AGAIN_MS.length) sendAgain(link, turn + 1);
+        };
+        handler.postDelayed(again, AGAIN_MS[turn] - (turn == 0 ? 0 : AGAIN_MS[turn - 1]));
+    }
+
+    void forgetLink() {
+        if (again != null) handler.removeCallbacks(again);
+        again = null;
+    }
+
     /** The settings menu offers Restart only while this helper is bound: it opens the system power menu. */
     static boolean canOpenPowerMenu() {
         return running != null;
@@ -551,6 +595,11 @@ public class HomeKeyService extends AccessibilityService {
     /** The sleep timer needs this helper bound and the lock-screen action of Android 9. */
     static boolean canSleep() {
         return running != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+    }
+
+    /** Turns the TV off now, the way the sleep timer does. */
+    static void sleepNow() {
+        if (canSleep()) running.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
     }
 
     /** Minutes left on the sleep timer, or 0 when it is off. */

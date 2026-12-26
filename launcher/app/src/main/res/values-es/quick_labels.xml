@@ -5,4 +5,28 @@
     <string name="quick_timer">Temporizador</string>
     <string name="quick_timer_off">Desactivado</string>
     <string name="quick_timer_soon">La TV se apagará en 1 minuto</string>
+    <string name="quick_power">Encendido</string>
+    <string name="quick_power_off">Apagar ahora</string>
+    <string name="status_no_internet">Sin internet</string>
+    <string name="status_update">Versión nueva</string>
+    <string name="quick_update">Actualizar a la %s</string>
+    <string name="status_headphones">El sonido va a los auriculares</string>
+    <string name="status_remote">Mando %d %%</string>
+    <string name="now_play">Reproducir</string>
+    <string name="now_pause">Pausa</string>
+    <string name="now_back">Anterior</string>
+    <string name="now_next">Siguiente</string>
+    <plurals name="quick_notices">
+        <item quantity="one">%d notificación</item>
+        <item quantity="many">%d de notificaciones</item>
+        <item quantity="other">%d notificaciones</item>
+    </plurals>
+    <string name="quick_notices_title">Notificaciones</string>
+    <string name="quick_notices_clear">Borrar todas</string>
+    <string name="panel_replace">Cambiar por</string>
+    <string name="panel_remove">Quitar</string>
+    <string name="panel_add">Añadir un botón</string>
+    <string name="panel_usual">Botones originales</string>
+    <string name="panel_move_hint">Muévelo con las flechas, OK para dejarlo</string>
+    <string name="recent_apps">Apps recientes</string>
 </resources>

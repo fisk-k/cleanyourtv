@@ -60,7 +60,7 @@ final class SwitchDrawable extends Drawable {
         float t = Math.max(0f, at);
         int look = focused ? 1 : 0;
         float l = getBounds().left, y = getBounds().exactCenterY(), r = 12 * dp;
-        paint.setColor(blend(TRACK[look][0], TRACK[look][1], t));
+        paint.setColor(Tone.of(blend(TRACK[look][0], TRACK[look][1], t)));
         canvas.drawRoundRect(l, y - r, l + 42 * dp, y + r, r, r, paint);
         paint.setColor(blend(KNOB[look][0], KNOB[look][1], t));
         // Longer half way, like a drop pulled along.
