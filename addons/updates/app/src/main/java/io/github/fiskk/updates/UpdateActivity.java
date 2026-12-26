@@ -30,13 +30,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Looks for a new version, says what is new in it, brings it down and hands it to Android, one APK after another. */
 public final class UpdateActivity extends Activity {
     private static final PathInterpolator ARRIVE = new PathInterpolator(0.16f, 1f, 0.3f, 1f);
-    private static final String ANSWER = "io.github.fiskk.updates.ANSWER";
+    /** Where Android answers. Before Android 13 any app may write there, so the address is another each time and nobody else knows it. */
+    private final String answerTo = "io.github.fiskk.updates.ANSWER." + UUID.randomUUID();
 
     /** An APK that has come down whole and may go in. */
     private static final class Ready {
@@ -77,7 +79,7 @@ public final class UpdateActivity extends Activity {
         yes = findViewById(R.id.yes);
         no = findViewById(R.id.no);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        IntentFilter filter = new IntentFilter(ANSWER);
+        IntentFilter filter = new IntentFilter(answerTo);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) registerReceiver(answers, filter, RECEIVER_NOT_EXPORTED);
         else registerReceiver(answers, filter);
         wearLaunchersType();
@@ -230,7 +232,7 @@ public final class UpdateActivity extends Activity {
                         session.fsync(out);
                     }
                     int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;   // Android writes its answer in it
-                    session.commit(PendingIntent.getBroadcast(this, id, new Intent(ANSWER).setPackage(getPackageName()),
+                    session.commit(PendingIntent.getBroadcast(this, id, new Intent(answerTo).setPackage(getPackageName()),
                             PendingIntent.FLAG_UPDATE_CURRENT | mutable).getIntentSender());
                 }
             } catch (IOException | RuntimeException refused) {

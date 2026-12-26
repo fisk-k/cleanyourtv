@@ -42,14 +42,15 @@ final class DropServer extends Door {
 
     @Override
     void respond(Request request, InputStream in, OutputStream out) throws IOException {
-        if (request.path.equals("/" + code) || request.path.equals("/" + code + "/")) {
+        String what = after(request.path);
+        if ("".equals(what) || "/".equals(what)) {
             if (!"GET".equals(request.method) && !"HEAD".equals(request.method)) {
                 send(out, "405 Method Not Allowed", "text/plain", new byte[0]);
                 return;
             }
             send(out, "200 OK", "text/html; charset=utf-8", "HEAD".equals(request.method) ? new byte[0] : page);
             listener.onOpened();
-        } else if (request.path.equals("/" + code + "/picture") && "POST".equals(request.method)) {
+        } else if ("/picture".equals(what) && "POST".equals(request.method)) {
             take(request, in, out);
         } else {
             send(out, "404 Not Found", "text/plain", new byte[0]);

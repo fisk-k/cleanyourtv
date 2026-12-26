@@ -11,8 +11,8 @@ android {
         // Android 8 and up, as the launcher.
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
         // Where the latest version published is, and nothing else is ever asked of. GitHub sends on from here to its files.
         buildConfigField 'String', 'RELEASES', '"https://github.com/fisk-k/cleanyourtv/releases/latest/download/"'
     }

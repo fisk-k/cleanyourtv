@@ -1,6 +1,7 @@
 package io.github.fiskk.addwallpapers;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
@@ -70,6 +71,14 @@ public class RemoteServerTest {
         for (String path : new String[] {"", "press?button=up", "other/press?button=up", "code2", "code/other"}) assertEquals(path, 404, ask("POST", path, ""));
         assertEquals("a link alone presses nothing", 404, ask("GET", "code/press?button=up", null));
         assertTrue(done.isEmpty());
+    }
+
+    @Test
+    public void theCodeIsTheWholeOfTheFirstPart() {
+        assertEquals("", server.after("/code"));
+        assertEquals("/", server.after("/code/"));
+        assertEquals("/press", server.after("/code/press"));
+        for (String path : new String[] {"", "/", "code", "/cod", "/code2", "//code", "/CODE", "/x/code"}) assertNull(path, server.after(path));
     }
 
     @Test

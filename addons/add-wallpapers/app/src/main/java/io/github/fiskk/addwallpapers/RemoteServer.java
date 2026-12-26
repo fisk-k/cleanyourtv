@@ -30,11 +30,12 @@ final class RemoteServer extends Door {
     @Override
     void respond(Request request, InputStream in, OutputStream out) throws IOException {
         boolean post = "POST".equals(request.method);
-        if (request.path.equals("/" + code) && !post) {
+        String what = after(request.path);
+        if ("".equals(what) && !post) {
             send(out, "200 OK", "text/html; charset=utf-8", page);
-        } else if (request.path.equals("/" + code + "/press") && post) {
+        } else if ("/press".equals(what) && post) {
             tell(out, tv.press(request.value("button")));
-        } else if (request.path.equals("/" + code + "/write") && post) {
+        } else if ("/write".equals(what) && post) {
             if (request.length > MOST_TEXT) {
                 send(out, "413 Content Too Large", "text/plain", new byte[0]);
                 return;

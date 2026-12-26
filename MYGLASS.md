@@ -377,6 +377,10 @@ TV_HOST=<tv ip> launcher/build-and-install.sh
 TV_HOST=<tv ip> tools/theme.sh themes/myglass
 ```
 
+The [releases](https://github.com/fisk-k/cleanyourtv/releases) have the same APKs already built. Installed from there, the
+launcher and its add-ons take the next versions by themselves; the look still comes from the theme, which the last line
+sends.
+
 On Windows, `launcher/build-and-install.ps1` and `tools/theme.ps1` do the same. The
 [Floating Clock](addons/floating-clock-standby/), [Add wallpapers](addons/add-wallpapers/), [Home feed](addons/home-feed/)
 and [MyGlass updates](addons/updates/) add-ons have their own steps. A launcher you build yourself is signed with your own

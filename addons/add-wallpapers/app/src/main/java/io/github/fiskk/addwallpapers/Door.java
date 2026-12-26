@@ -12,6 +12,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.SynchronousQueue;
@@ -44,6 +45,17 @@ abstract class Door implements Closeable {
 
     boolean closed() {
         return door == null || door.isClosed();
+    }
+
+    /**
+     * What an address asks for after the code, "" for nothing more; null when it does not begin with the code. However much of
+     * it is right, the answer takes as long.
+     */
+    String after(String path) {
+        int end = path.indexOf('/', 1);
+        String said = path.startsWith("/") ? path.substring(1, end < 0 ? path.length() : end) : "";
+        if (!MessageDigest.isEqual(said.getBytes(StandardCharsets.ISO_8859_1), code.getBytes(StandardCharsets.ISO_8859_1))) return null;
+        return end < 0 ? "" : path.substring(end);
     }
 
     /** {@code text} as a script says it, safe inside a page: it may be the name an app gives itself. */
