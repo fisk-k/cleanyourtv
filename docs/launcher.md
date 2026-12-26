@@ -234,6 +234,11 @@ Android shows a bar of its own at the same moment and no app can stop it, so thi
 drop that hangs from the edge of the screen, lets go once Android's own is under it, and joins the edge again before that one
 leaves. A TV whose own bar is somewhere else, or of another size, would show both: leave it off there.
 
+To be there in time over any app, its window is made when the helper starts and waits unseen, and with `volume_bar` on the
+helper is told when a window of Android's own interface (`com.android.systemui`) opens, the volume bar being one. It is told
+of no other app's windows and never of what is in them. On many TVs the volume keys do not reach the helper: a single step may
+then be a key that is still held down, so the bar stays a little over a second longer.
+
 ## Languages
 
 English, German, Danish, Spanish, Latin American Spanish, Catalan, French, Russian, Serbian (Latin), Slovenian, Polish, Czech, Italian, Portuguese,

@@ -1,6 +1,8 @@
 package com.gathin.tvhome;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.media.AudioManager;
 
@@ -14,6 +16,26 @@ public class VolumeBarTest {
         assertEquals(0f, VolumeBar.level(0, 100), 0f);
         assertEquals("never past the top", 1f, VolumeBar.level(30, 25), 0f);
         assertEquals("a TV that gives no range", 0f, VolumeBar.level(7, 0), 0f);
+    }
+
+    /** Android's own bar is known by its window, as Android TV 14 names it; the rest of its interface is not the volume. */
+    @Test
+    public void androidsOwnBarIsKnownByItsWindow() {
+        assertTrue(VolumeBar.androids("com.android.systemui", "com.android.systemui.volume.VolumeDialogImpl$CustomDialog"));
+        assertFalse(VolumeBar.androids("com.android.systemui", "com.android.systemui.globalactions.GlobalActionsDialog"));
+        assertFalse(VolumeBar.androids("com.example.player", "com.example.player.VolumeDialog"));
+        assertFalse(VolumeBar.androids(null, null));
+    }
+
+    /** Where the keys are kept from the helper, a single step may be a key still held down, which keeps Android's bar there. */
+    @Test
+    public void itStaysLongerWhenItCannotTellThatTheKeyWasLetGo() {
+        int sure = VolumeBar.goes(true, 1, 24, 100), unsure = VolumeBar.goes(false, 1, 24, 100);
+        assertTrue(unsure > sure);
+        assertEquals("several steps are several presses", sure, VolumeBar.goes(false, 3, 24, 100));
+        assertEquals("nothing left to move", unsure, VolumeBar.goes(false, 3, 0, 100));
+        assertEquals("nothing left to move", unsure, VolumeBar.goes(false, 3, 100, 100));
+        assertEquals("the key says when it is let go", sure, VolumeBar.goes(true, 3, 100, 100));
     }
 
     /** With the bar off, a volume the launcher moves goes on showing Android's own. */

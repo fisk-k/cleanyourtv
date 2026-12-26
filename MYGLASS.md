@@ -200,8 +200,10 @@ top and the loudspeaker at the foot, crossed out with the sound off.
 
 Android shows a bar of its own at the same moment, and no app can stop it, so this one covers it. It comes in as a drop
 that hangs from the edge of the screen, lets go once Android's is hidden under it, and joins the edge again before that one
-leaves. It is made for TVs whose own bar is at the right, as Android TV's is; on another it can be switched off. The key
-helper draws it.
+leaves. It is made for TVs whose own bar is at the right, as Android TV's is; on another it can be switched off.
+
+The key helper draws it, and keeps it ready out of sight so that it is there in time over any app. In recordings of the TV
+at 60 frames a second, inside an app that was already open, Android's bar was seen for one frame at most.
 
 ## App library
 
@@ -368,7 +370,7 @@ Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.26
 by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
 that sends photos has been tried from a phone and from Chromium on a computer.
 
-The launcher's 462 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
+The launcher's 464 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
 
 ## Permissions
@@ -386,7 +388,9 @@ Three add-ons ask for `INTERNET`, and each says in its own page what it asks and
 [Add wallpapers](addons/add-wallpapers/) to answer the phone on your own network, [Home feed](addons/home-feed/) for the
 weather and the pictures that apps publish, and [MyGlass updates](addons/updates/) for this repository's releases.
 
-The key helper is an accessibility service that CleanYourTV already had. It is off unless you turn it on.
+The key helper is an accessibility service that CleanYourTV already had. It is off unless you turn it on. With the glass
+volume bar on, it is also told when a window of Android's own interface opens, which is how it knows that Android's volume bar
+is coming. It is told of no other app's windows, and never of what is in them.
 
 ## Build and install
 

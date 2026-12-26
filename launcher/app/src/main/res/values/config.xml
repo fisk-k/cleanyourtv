@@ -648,7 +648,8 @@
          only an add-on signed with this launcher's key may ask for them. A theme can set "phone_remote": true. -->
     <bool name="phone_remote">false</bool>
     <!-- With cool_glass, the volume as a glass bar at the right of the screen, over any app. The key helper (HomeKeyService)
-         draws it, over the bar that Android shows by itself and in its place: no app can stop that one. For a TV whose own
+         draws it, over the bar that Android shows by itself and in its place: no app can stop that one. The helper is told
+         when a window of Android's own interface opens, and of no other app's, to know that it comes. For a TV whose own
          bar is at the right too, as Android TV's is; elsewhere both would be seen. A theme can set "volume_bar": true. -->
     <bool name="volume_bar">false</bool>
     <!-- The clock screensaver (Home idle clock and the system screensaver) over Home's wallpaper instead of black with

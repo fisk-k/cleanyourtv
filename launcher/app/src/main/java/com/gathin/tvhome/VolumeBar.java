@@ -1,9 +1,13 @@
 package com.gathin.tvhome;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -15,10 +19,12 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.FrameLayout;
 
 import androidx.dynamicanimation.animation.DynamicAnimation;
@@ -31,14 +37,23 @@ import androidx.dynamicanimation.animation.SpringForce;
  * same moment, and nothing an app does stops it: on many TVs the firmware moves the volume before a helper sees the key. So
  * this one is a window of the key helper's, which Android draws above its own, a little larger. Android's slides in from the
  * edge of the screen and back out to it, so this one is a drop that hangs from the edge for as long as that takes: it lets go
- * once the other has come to rest under it, and joins the edge again before the other leaves. Nothing of it exists while the
- * volume rests.
+ * once the other has come to rest under it, and joins the edge again before the other leaves.
+ *
+ * Over another app it has to hurry, with the launcher in the background. So its window is always there, drawn and clear, and
+ * comes on in one frame; the processor draws it, as the graphics chip would have to be woken for so few pixels. That
+ * Android's bar opens is heard from the window itself: the new volume is told of half a second late to an app that is not on
+ * the screen. For the same reason it looks at the volume by itself for as long as it is seen, and only then.
  */
 final class VolumeBar extends BroadcastReceiver {
     /** In dp. Android's own is 48 by 273, 24 from the right edge and half way up. */
     private static final int WIDE = 56, TALL = 290, EDGE = 20, SPARE = 12;
     /** Android's takes 300 ms to come in and, a little over 3 seconds after the last change, 250 to go (SystemUI's VolumeDialogImpl). */
-    private static final int COMES_MS = 300, JOINS_MS = 2_880, GOES_MS = 3_520;
+    private static final int COMES_MS = 300, JOINS_MS = 2_880, GOES_MS = 3_600;
+    /** How much longer it stays when Android's may do so unseen (see {@link #stay}). */
+    private static final int UNSURE_MS = 1_300;
+    /** How often it looks at the volume while it is on the screen. */
+    private static final int LOOKS_MS = 50;
+    private static final String SYSTEM = "com.android.systemui";
     /** How much wider it is while it hangs from the edge: as far as there, and a little out of sight. */
     private static final float HANGING = 1.42f;
     private static final String CHANGED = "android.media.VOLUME_CHANGED_ACTION", MUTED = "android.media.STREAM_MUTE_CHANGED_ACTION",
@@ -51,10 +66,20 @@ final class VolumeBar extends BroadcastReceiver {
     private final AudioManager audio;
     private final WindowManager windows;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    /** Both null while the volume rests. */
     private FrameLayout window;
+    private WindowManager.LayoutParams at;
     private Gauge gauge;
-    private final Runnable join = () -> gauge.join(), leave = () -> gauge.go(this::remove);
+    /** What the window was made for: letters, language and density. */
+    private Configuration madeFor;
+    /** Whether it is on the screen, and what it says there. */
+    private boolean up, quiet;
+    private int volume, most;
+    /** When the bar came, and how many times the volume has moved since, that one included. */
+    private long came;
+    private int moves;
+    /** Whether the volume keys are ever shown to the helper on this TV. */
+    private boolean heard;
+    private final Runnable join = () -> gauge.join(), leave = () -> gauge.go(this::rest), look = this::look;
 
     private VolumeBar(HomeKeyService helper) {
         this.helper = helper;
@@ -65,12 +90,15 @@ final class VolumeBar extends BroadcastReceiver {
     /** Begins or ends as volume_bar says, when the helper starts and when the switch is moved. */
     static void prepare(HomeKeyService helper, Config config) {
         boolean on = helper != null && config.coolGlass && config.extras.volumeBar;
+        if (running != null && !on && running.helper == helper) running.listen(false, config.keyFilter);
         if (running != null && (!on || running.helper != helper)) stop();
         if (!on || running != null) return;
         running = new VolumeBar(helper);
+        running.listen(true, config.keyFilter);
         IntentFilter filter = new IntentFilter(CHANGED);
         filter.addAction(MUTED);
         helper.registerReceiver(running, filter);
+        running.add();
     }
 
     static void stop() {
@@ -80,9 +108,22 @@ final class VolumeBar extends BroadcastReceiver {
         } catch (RuntimeException gone) {
             // The helper went first.
         }
-        running.handler.removeCallbacksAndMessages(null);
         running.remove();
         running = null;
+    }
+
+    /** Has the helper told of the windows of Android's own interface, unless it is told of every app's already. */
+    private void listen(boolean on, boolean keyFilter) {
+        AccessibilityServiceInfo info = helper.getServiceInfo();
+        if (info == null) return;
+        boolean told = (info.eventTypes & AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) != 0;
+        boolean mine = told && info.packageNames != null && info.packageNames.length == 1 && SYSTEM.equals(info.packageNames[0]);
+        if (on ? told : !mine) return;
+        info.eventTypes ^= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+        info.packageNames = on ? new String[] {SYSTEM} : null;
+        // setServiceInfo() writes every flag again: the one for the remote's own keys has to go with them.
+        if (keyFilter) info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        helper.setServiceInfo(info);
     }
 
     /** What to ask Android for along with a change of volume that no key began: its own bar, unless this one shows it. */
@@ -90,49 +131,97 @@ final class VolumeBar extends BroadcastReceiver {
         return running == null ? AudioManager.FLAG_SHOW_UI : 0;
     }
 
-    /** A volume key, as it goes down: the bar is there before Android's is. */
+    /** A volume key, on a TV that shows them to the helper: as it goes down the bar is there before Android's is. */
     static void pressed(KeyEvent event) {
-        if (running == null || event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) return;
+        if (running == null) return;
         int way = VolumeKeys.direction(event.getKeyCode());
-        if (way != 0 || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_MUTE) running.show(way);
+        if (way == 0 && event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_MUTE) return;
+        running.heard = true;
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) running.show(way, false);
+        else if (running.up) running.stay();
+    }
+
+    /** A window that has just opened, which may be Android's own bar. */
+    static void opened(AccessibilityEvent event) {
+        if (running != null && androids(event.getPackageName(), event.getClassName())) running.show(0, true);
+    }
+
+    static boolean androids(CharSequence app, CharSequence window) {
+        return SYSTEM.contentEquals(String.valueOf(app)) && String.valueOf(window).contains("Volume");
     }
 
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent.getIntExtra(STREAM, -1) != AudioManager.STREAM_MUSIC) return;
         boolean moved = MUTED.equals(intent.getAction()) || intent.getIntExtra(VALUE, 0) != intent.getIntExtra(BEFORE, 0);
-        if (moved || gauge != null) show(0);
+        // Told late, of what it says already.
+        if (up ? volume != audio.getStreamVolume(AudioManager.STREAM_MUSIC) || quiet != audio.isStreamMute(AudioManager.STREAM_MUSIC) : moved) show(0, true);
     }
 
-    /** @param way where a key pushes it, up or down; 0 when it moved by itself */
-    private void show(int way) {
+    private void look() {
+        handler.postDelayed(look, LOOKS_MS);
+        if (volume != audio.getStreamVolume(AudioManager.STREAM_MUSIC) || quiet != audio.isStreamMute(AudioManager.STREAM_MUSIC)) show(0, true);
+    }
+
+    /**
+     * @param way  where a key pushes it, up or down; 0 when it moved by itself
+     * @param late whether Android's own bar may be on its way in already: always, but for a key that is seen
+     */
+    private void show(int way, boolean late) {
         PowerManager power = helper.getSystemService(PowerManager.class);
         if (audio == null || windows == null || audio.isVolumeFixed() || power != null && !power.isInteractive()) return;
-        int now = audio.getStreamVolume(AudioManager.STREAM_MUSIC), most = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-        boolean fresh = gauge == null;
-        if (fresh && !add()) return;
-        gauge.set(now, most, audio.isStreamMute(AudioManager.STREAM_MUSIC), !fresh);
-        gauge.come();
-        if (way > 0 && now >= most || way < 0 && now <= 0) gauge.push(way);
+        boolean fresh = !up;
+        if (fresh && madeFor != null && madeFor.diff(helper.getResources().getConfiguration()) != 0) remove();
+        if (window == null && !add()) return;
+        most = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        quiet = audio.isStreamMute(AudioManager.STREAM_MUSIC);
+        if (fresh) {
+            up = true;
+            moves = 0;
+            came = SystemClock.uptimeMillis();
+            gauge.wake();
+            opacity(1f);
+            handler.postDelayed(look, LOOKS_MS);
+        }
+        gauge.set(volume, most, quiet || volume == 0, !fresh);
+        gauge.come(late);
+        if (way > 0 && volume >= most || way < 0 && volume <= 0) gauge.push(way);
+        if (fresh || SystemClock.uptimeMillis() - came > COMES_MS) moves++;   // the bar may come a little before what it tells
+        stay();
+    }
+
+    /**
+     * Until Android's has gone, which is so long after the last key is let go. Where the keys are kept from the helper it
+     * cannot tell: one that is held down, or pressed with nothing left to move, keeps Android's there and says nothing.
+     */
+    private void stay() {
         handler.removeCallbacks(join);
         handler.removeCallbacks(leave);
         handler.postDelayed(join, JOINS_MS);
-        handler.postDelayed(leave, GOES_MS);
+        handler.postDelayed(leave, goes(heard, moves, volume, most));
+    }
+
+    static int goes(boolean heard, int moves, int now, int most) {
+        return heard || moves > 1 && now > 0 && now < most ? GOES_MS : GOES_MS + UNSURE_MS;
     }
 
     private boolean add() {
+        if (windows == null) return false;
         float dp = helper.getResources().getDisplayMetrics().density;
-        FrameLayout room = new FrameLayout(helper);
+        Context plain = new Plain(helper);
+        FrameLayout room = new FrameLayout(plain);
         room.setClipChildren(false);
         room.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);   // Android's own says it aloud
-        Gauge bar = new Gauge(helper, dp);
+        Gauge bar = new Gauge(plain, dp);
         room.addView(bar, new FrameLayout.LayoutParams(Math.round(WIDE * dp), Math.round(TALL * dp), Gravity.LEFT | Gravity.CENTER_VERTICAL));
-        WindowManager.LayoutParams at = new WindowManager.LayoutParams(Math.round((WIDE + EDGE) * dp), Math.round((TALL + 2 * SPARE) * dp),
+        at = new WindowManager.LayoutParams(Math.round((WIDE + EDGE) * dp), Math.round((TALL + 2 * SPARE) * dp),
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         at.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
         at.setTitle("Volume");
+        at.alpha = 0f;
         try {
             windows.addView(room, at);
         } catch (RuntimeException notNow) {
@@ -140,11 +229,32 @@ final class VolumeBar extends BroadcastReceiver {
         }
         window = room;
         gauge = bar;
+        madeFor = new Configuration(helper.getResources().getConfiguration());
         return true;
+    }
+
+    /** At 0 Android leaves the window out of the picture, as if it were not there. */
+    private void opacity(float alpha) {
+        at.alpha = alpha;
+        try {
+            windows.updateViewLayout(window, at);
+        } catch (RuntimeException gone) {
+            // With the helper.
+        }
+    }
+
+    /** Out of sight, and ready for the next time. */
+    private void rest() {
+        handler.removeCallbacksAndMessages(null);
+        up = false;
+        if (window == null) return;
+        opacity(0f);
+        gauge.sleep();
     }
 
     private void remove() {
         handler.removeCallbacksAndMessages(null);
+        up = false;
         if (window == null) return;
         try {
             windows.removeViewImmediate(window);
@@ -157,6 +267,22 @@ final class VolumeBar extends BroadcastReceiver {
 
     static float level(int now, int most) {
         return most <= 0 ? 0f : Fluid.unit(now / (float) most);
+    }
+
+    /** The helper, for a window without the graphics chip: Android gives one to every window of an app that asks for it. */
+    private static final class Plain extends ContextWrapper {
+        private final ApplicationInfo about;
+
+        Plain(Context helper) {
+            super(helper);
+            about = new ApplicationInfo(helper.getApplicationInfo());
+            about.flags &= ~ApplicationInfo.FLAG_HARDWARE_ACCELERATED;
+        }
+
+        @Override
+        public ApplicationInfo getApplicationInfo() {
+            return about;
+        }
     }
 
     /** The bar: a piece of glass with light in it up to the volume, the number at the top and the loudspeaker at the foot. */
@@ -182,7 +308,6 @@ final class VolumeBar extends BroadcastReceiver {
             this.dp = dp;
             speaker = context.getDrawable(R.drawable.ic_volume);
             silence = context.getDrawable(R.drawable.ic_volume_off);
-            well.setColor(Tone.of(0x3D05101C));
             edge.setColor(0xE6FFFFFF);
             number.setTypeface(UiFont.get(context, R.string.font_medium));
             number.setTextSize(17 * dp);
@@ -190,7 +315,6 @@ final class VolumeBar extends BroadcastReceiver {
             rise.setSpring(new SpringForce().setStiffness(420f).setDampingRatio(1f));
             rise.setMinimumVisibleChange(0.001f);
             rise.addUpdateListener((animation, value, velocity) -> invalidate());
-            LiquidGlass.on(this, WIDE / 2f * dp).behind(Frost.home(), true);
             drop.setMinimumVisibleChange(0.002f);
             drop.addUpdateListener((animation, value, velocity) -> {
                 setScaleX(value);
@@ -199,6 +323,25 @@ final class VolumeBar extends BroadcastReceiver {
             setPivotX(0f);
             setScaleX(HANGING);
             setTranslationX((WIDE + EDGE) * dp);
+        }
+
+        /** In the wallpaper's tone, and with what is behind it, as they are now. */
+        void wake() {
+            tint();
+            LiquidGlass.on(this, WIDE / 2f * dp).behind(Frost.home(), true);
+        }
+
+        /** Lets go of the glass, which is a picture of what was behind it. */
+        void sleep() {
+            setBackground(null);
+        }
+
+        private void tint() {
+            float in = 5 * dp, h = getHeight();
+            well.setColor(Tone.of(0x3D05101C));
+            // As good as opaque is not enough over Android's own bar: its white line would show through.
+            solid.setShader(new LinearGradient(0, 0, 0, h, Tone.of(0xFF223344), Tone.of(0xFF111A29), Shader.TileMode.CLAMP));
+            fill.setShader(new LinearGradient(0, in, 0, h - in, Tone.of(0xFFE3F3FD), Tone.of(0xFF8FD0F5), Shader.TileMode.CLAMP));
         }
 
         void set(int now, int most, boolean quiet, boolean moves) {
@@ -212,14 +355,18 @@ final class VolumeBar extends BroadcastReceiver {
             invalidate();
         }
 
-        /** In from the edge, still joined to it; from there it lets go once Android's own is under it. */
-        void come() {
+        /**
+         * In from the edge, still joined to it; from there it lets go once Android's own is under it. When that one is ahead
+         * it is all but in its place from the first frame.
+         */
+        void come(boolean late) {
             if (there) return;
             there = true;
             removeCallbacks(letGo);
             stretch(HANGING, 900f, 1f);
-            Fluid.of(this, 260, Fluid.ARRIVE).translationX(0f).start();
-            postDelayed(letGo, COMES_MS - 40);
+            if (late) setTranslationX(Math.min(getTranslationX(), 10 * dp));
+            Fluid.of(this, late ? 140 : 260, Fluid.ARRIVE).translationX(0f).start();
+            postDelayed(letGo, late ? COMES_MS : COMES_MS - 40);
         }
 
         void join() {
@@ -255,9 +402,7 @@ final class VolumeBar extends BroadcastReceiver {
         protected void onSizeChanged(int w, int h, int oldw, int oldh) {
             float in = 5 * dp;
             inner.set(in, in, w - in, h - in);
-            // As good as opaque is not enough over Android's own bar: its white line would show through.
-            solid.setShader(new LinearGradient(0, 0, 0, h, Tone.of(0xFF223344), Tone.of(0xFF111A29), Shader.TileMode.CLAMP));
-            fill.setShader(new LinearGradient(0, in, 0, h - in, Tone.of(0xFFE3F3FD), Tone.of(0xFF8FD0F5), Shader.TileMode.CLAMP));
+            tint();
             int half = Math.round(11 * dp), foot = Math.round(h - in - 13 * dp);
             speaker.setBounds(-half, foot - 2 * half, half, foot);
             silence.setBounds(speaker.getBounds());
