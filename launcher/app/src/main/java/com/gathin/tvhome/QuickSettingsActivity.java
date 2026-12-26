@@ -108,7 +108,7 @@ public final class QuickSettingsActivity extends Activity {
             update.setText(getString(R.string.quick_update, Updates.ready()));
             update.setVisibility(View.VISIBLE);
             findViewById(R.id.quickUpdateLine).setVisibility(View.VISIBLE);
-            bind(R.id.quickUpdate, Updates::screen);
+            bind(R.id.quickUpdate, () -> Updates.screen(this));
         }
         bind(R.id.quickDisplay, () -> SystemSettings.displayIntent(this));
         bind(R.id.quickApps, () -> SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));

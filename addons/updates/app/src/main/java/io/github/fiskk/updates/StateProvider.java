@@ -12,7 +12,10 @@ import android.os.Process;
 
 import java.io.IOException;
 
-/** /state tells the launcher whether there is a new version, as one row with its name, or none. It may go and look, which takes a while. */
+/**
+ * /state tells the launcher whether there is a new version, in one row: its name, or null when there is none, and when to ask
+ * again. It may go and look, which takes a while.
+ */
 public final class StateProvider extends ContentProvider {
     @Override
     public boolean onCreate() {
@@ -26,11 +29,12 @@ public final class StateProvider extends ContentProvider {
         if (uid != Process.myUid() && context.getPackageManager().checkSignatures(uid, Process.myUid()) != PackageManager.SIGNATURE_MATCH) {
             throw new SecurityException("Only for the launcher it was signed with");
         }
-        MatrixCursor out = new MatrixCursor(new String[] {"version"});
+        MatrixCursor out = new MatrixCursor(new String[] {"version", "next"});
         long caller = Binder.clearCallingIdentity();
         try {
             Release release = Look.release(context, false);
-            if (release != null && !Look.newer(context, release).isEmpty() && !Look.putOff(context, release)) out.addRow(new Object[] {release.version});
+            boolean ready = release != null && !Look.newer(context, release).isEmpty() && !Look.putOff(context, release);
+            out.addRow(new Object[] {ready ? release.version : null, Look.next(context)});
         } catch (IOException never) {
             // Only a look that somebody asked for says so.
         } finally {

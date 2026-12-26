@@ -1374,9 +1374,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (showStats) startStats();
         if (gameDay != null) gameDay.start();
         if (statusIcons != null) statusIcons.start();
-        if (cool != null) Updates.look(this, () -> {
-            if (statusIcons != null) statusIcons.update(Updates.ready() != null);   // the quick panel has a row for it too
-        });
+        lookForUpdate();
         if (nowPlaying != null) nowPlaying.start();
         if (content != null) content.resume();
         if (lookAsked) {
@@ -2505,6 +2503,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         CoolHome.addTitle((ViewGroup) panel, title);
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (200 * density), Math.min((int) (340 * density), panel.getMeasuredWidth())));
+        CoolHome.fit(panel, root.getHeight() - 2 * (int) (24 * density));
         int[] at = new int[2];
         card.getLocationInWindow(at);
         showBeside(popup, panel, card, at, (int) (10 * density), panel.getMeasuredHeight());
@@ -3988,6 +3987,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         root.invalidate();   // a resume that changes nothing on screen still draws once, so the refresh runs
     }
 
+    /** Whether the TV reached the internet when that was last looked at. */
+    private boolean reached;
+
+    /** A new version of MyGlass, if the updates add-on is there and knows of one. */
+    private void lookForUpdate() {
+        if (cool == null) return;
+        Updates.look(this, reached, () -> {
+            if (statusIcons != null) statusIcons.update(Updates.ready() != null);   // the quick panel has a row for it too
+        });
+    }
+
     /** Shows the Wi-Fi network name on the button when we can read it, otherwise the connection type. */
     @SuppressWarnings("deprecation")
     private void updateWifiLabel() {
@@ -4037,6 +4047,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } catch (Exception ignored) {
         }
         if (statusIcons != null) statusIcons.internet(online && validated);
+        if (content != null) content.internet(online && validated);
+        // It is reached a moment before addresses can be looked up.
+        if (online && validated && !reached) handler.postDelayed(this::lookForUpdate, 5_000);
+        reached = online && validated;
         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
         if (vpnPill) updateVpnPill(vpn);
@@ -4684,6 +4698,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else if (at[1] + card.getHeight() + gap + height <= root.getHeight()) {
             dropIn(popup, panel, card, Gravity.START);
         } else {
+            if (cool != null) {
+                CoolHome.fit(panel, at[1] - gap - (int) (24 * density));
+                height = panel.getMeasuredHeight();
+            }
             panel.setAlpha(0f);
             panel.setPivotY(height);
             panel.setScaleY(0.92f);

@@ -52,6 +52,11 @@ final class Look {
         return Release.read(kept.getString("text", null));
     }
 
+    /** When it will go online by itself again: about a day after it found out, sooner when it could not. */
+    static long next(Context ctx) {
+        return prefs(ctx).getLong("next", 0);
+    }
+
     /** What of it is newer than this TV's; nothing when its APKs are not signed as this TV's are, which Android would refuse. */
     static List<Release.Part> newer(Context ctx, Release release) {
         if (release == null || !release.signer.equals(signer(ctx, LAUNCHER))) return Collections.emptyList();

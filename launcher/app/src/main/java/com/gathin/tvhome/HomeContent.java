@@ -69,7 +69,7 @@ final class HomeContent implements Shelf.Host {
     private final Home home;
     private final HomeFeed feed;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Runnable bring = this::bring, askGoing = this::askGoing;
+    private final Runnable bring = this::bring, askGoing = this::askGoing, askWeather = this::askWeather;
     private final float dp;
     private final WeatherLine weatherLine;
     private final Shelf over, under;
@@ -81,7 +81,7 @@ final class HomeContent implements Shelf.Host {
     /** Those of them whose picture is on their card. */
     private final Set<HomeFeed.Item> drawn = new HashSet<>();
     private Weather weather;
-    private boolean here, quiet, expected, yields;
+    private boolean here, quiet, expected, yields, online;
     private int visit;
     private long weatherAt;
     /** Raised each time other things are to be shown over the dock: pictures still on their way for the last ones are not wanted. */
@@ -182,6 +182,24 @@ final class HomeContent implements Shelf.Host {
         if (weatherLine == null) return;
         if (SystemClock.elapsedRealtime() - weatherAt > WEATHER_MS) askWeather();
         else if (weather != null) weatherLine.show(weather);   // the rain it spoke of may have begun
+    }
+
+    /**
+     * Whether the TV reaches the internet now, whenever that may have changed. As the TV is turned on Home is there before the
+     * Wi-Fi is: what was asked for too early is asked for again.
+     */
+    void internet(boolean reached) {
+        boolean back = reached && !online;
+        online = reached;
+        if (!back || !here) return;
+        if (weatherLine != null) {
+            main.removeCallbacks(askWeather);
+            main.postDelayed(askWeather, 2_000);   // it is reached a moment before addresses can be looked up
+        }
+        if (over != null && app != null && over.getVisibility() != View.VISIBLE) {
+            main.removeCallbacks(bring);
+            main.postDelayed(bring, 2_000);
+        }
     }
 
     /** The remote's Home button: whatever had focus here gives it back. */

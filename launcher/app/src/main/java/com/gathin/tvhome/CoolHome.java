@@ -276,6 +276,22 @@ final class CoolHome {
         if (beside != null) beside.setAlpha(1f);
     }
 
+    /** Brings a menu's rows closer when it is higher than {@code room}, so that it stays clear of the edges of the screen. */
+    static void fit(View panel, int room) {
+        ViewGroup rows = panel.findViewById(R.id.rows);
+        int over = panel.getMeasuredHeight() - room;
+        if (over <= 0 || rows.getChildCount() == 0) return;
+        int each = rowHeight(rows.getChildAt(0).getMeasuredHeight(), rows.getChildCount(), over,
+                Math.round(32 * panel.getResources().getDisplayMetrics().density));
+        for (int i = 0; i < rows.getChildCount(); i++) rows.getChildAt(i).getLayoutParams().height = each;
+        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+    }
+
+    /** How high each row is left when all of them are {@code over} too high together; never under {@code least}. */
+    static int rowHeight(int high, int rows, int over, int least) {
+        return Math.max(Math.min(high, least), high - (over + rows - 1) / rows);
+    }
+
     /** The app a menu belongs to, above its rows. */
     static void addTitle(ViewGroup panel, CharSequence text) {
         float density = panel.getResources().getDisplayMetrics().density;

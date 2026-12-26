@@ -192,7 +192,7 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         findViewById(R.id.updatesChoice).setVisibility(Updates.there(this) ? View.VISIBLE : View.GONE);
-        findViewById(R.id.updatesChoice).setOnClickListener(v -> open(Updates.screen()));
+        findViewById(R.id.updatesChoice).setOnClickListener(v -> open(Updates.screen(this)));
         refresh();
         setUpSections(state == null ? 0 : state.getInt(SECTION, 0));
     }
