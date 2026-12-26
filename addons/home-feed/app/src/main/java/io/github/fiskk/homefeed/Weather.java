@@ -90,13 +90,21 @@ final class Weather {
      * @param ask whether to go and get it when it is not fresh; that waits for the network
      */
     static long[] now(Context context, boolean ask, long now) {
-        SharedPreferences prefs = prefs(context);
+        return now(prefs(context), ask, now, prefs -> fetch(context, prefs));
+    }
+
+    /** Goes for the weather and writes it down. */
+    interface Fetch {
+        void into(SharedPreferences prefs) throws IOException, JSONException;
+    }
+
+    static long[] now(SharedPreferences prefs, boolean ask, long now, Fetch fetch) {
         if (prefs.getString("place", null) == null) return null;
         long at = prefs.getLong("at", 0);
         if (ask && (now - at > FRESH_MS || at > now)) {
             try {
-                fetch(context, prefs);
-                at = prefs.getLong("at", 0);
+                fetch.into(prefs);
+                at = now = prefs.getLong("at", 0);   // it took a while: what was just read is of now, not of later
             } catch (IOException | JSONException | RuntimeException offline) {
                 android.util.Log.i("HomeFeed", "No weather: " + offline);
             }
