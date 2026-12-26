@@ -60,7 +60,7 @@ CleanYourTV already uses, RecyclerView and DynamicAnimation.
 
 ## Liquid glass
 
-<img src="docs/myglass/panel.jpg" width="800" alt="The quick settings panel open over Home. The neon street behind it shows through blurred, and its edge catches a thin line of light">
+<img src="docs/switches/wallpaper_tint.jpg" width="800" alt="The quick settings panel open over Home. The dunes behind it show through blurred and give it their purple and amber, and its edge catches a thin line of light">
 
 A pane is made in three steps:
 
@@ -109,10 +109,18 @@ right after Down goes back to the dock.
 - Under the clock, the weather of your city and the song or film an app is playing. The weather comes from
   [Open-Meteo](https://open-meteo.com/), which asks for no account, through the [Home feed](addons/home-feed/) add-on.
 
+| The apps opened last | What is playing, and the weather |
+|---|---|
+| <img src="docs/switches/recent_apps.jpg" width="370" alt="Five apps in a glass row over Home, Cinema first, and under it when it was opened"> | <img src="docs/switches/now_playing.jpg" width="370" alt="Under the clock, 24 degrees and drizzle, and beside it the cover, title and artist of a song"> |
+
 **Look of Home**, in Launcher settings, changes the focus, its colour, the light behind it, the corners, the dock and the
 title from a panel beside the apps themselves, which show each change at once.
 
 ## Beside the app's name
+
+<img src="docs/switches/app_content.jpg" width="800" alt="Home with Cinema in the dock: beside its name, three pictures with a line for how far each has been watched. The first has focus, and under it, The Dunes, 33 min left">
+
+Cinema, in these captures, is a made-up app with made-up titles.
 
 When focus rests on an app of the dock, the pictures of what it has come in beside its name. Up goes to them, OK opens
 one in that app, and holding OK takes one off.
@@ -158,6 +166,10 @@ menu unfolds out of the side it hangs from. MyGlass adds three:
 |---|---|
 | <img src="docs/myglass/panel.gif" width="370" alt="The panel sliding in from the right, focus moving over its buttons, and the panel leaving"> | <img src="docs/myglass/inputs.gif" width="370" alt="The Inputs button turning the panel into a list with HDMI 1, HDMI 2 and Composite, and back"> |
 
+| What can be done with the power | Notifications |
+|---|---|
+| <img src="docs/switches/panel_power.jpg" width="370" alt="The panel's power page: Turn off now and Restart"> | <img src="docs/switches/panel_notifications.jpg" width="370" alt="The panel's notifications page, two of the three blurred, with Clear all under them"> |
+
 The gear on Home opens it. So do the remote buttons in `settings_key_keycodes`, over any app, while the launcher's key
 helper is on.
 
@@ -180,6 +192,8 @@ Holding OK on one of the square buttons moves it, puts another in its place, tak
 recent apps, the app library, the next wallpaper or the phone remote.
 
 ## Volume
+
+<img src="docs/switches/volume_bar.jpg" width="640" alt="Home with a tall glass bar at its right edge, lit up to a quarter of its height, with 24 at the top and a loudspeaker at the foot">
 
 A change of volume brings a glass bar at the right of the screen, over any app: light up to the volume, the number at the
 top and the loudspeaker at the foot, crossed out with the sound off.
@@ -205,11 +219,11 @@ the two it will be. Holding OK offers **Open**, **Add to Home** or **Remove from
 
 | Wallpaper | Home |
 |---|---|
-| <img src="docs/myglass/settings.jpg" width="370" alt="Wallpaper page: thumbnails with the plus and the bin above them, automatic rotation, random order, picture names and darkening"> | <img src="docs/myglass/settings-home.jpg" width="370" alt="Home page: apps per row, rows below the dock, greeting, memory and storage"> |
+| <img src="docs/switches/wallpaper_by_light.jpg" width="370" alt="Wallpaper page: thumbnails with the plus and the bin above them, automatic rotation, random order, picture names, the time of day and darkening"> | <img src="docs/myglass/settings-home.jpg" width="370" alt="Home page: apps per row, rows below the dock, and a switch for each thing on Home, from the greeting to continue watching"> |
 
 | Clock | General |
 |---|---|
-| <img src="docs/myglass/settings-clock.jpg" width="370" alt="Clock page: time format, idle time, Back opens the clock, floating clock and clock pictures"> | <img src="docs/myglass/settings-general.jpg" width="370" alt="General page: animations, advanced effects, default home, TV system settings and Follow theme"> |
+| <img src="docs/myglass/settings-clock.jpg" width="370" alt="Clock page: time format, idle time, Back opens the clock, floating clock, clock pictures and the clock behind the mountains"> | <img src="docs/switches/nav_sounds.jpg" width="370" alt="General page: animations, advanced effects, sounds, notifications, volume bar, phone remote, default home, TV system settings, new version and Follow theme"> |
 
 | Page | Option | Values |
 |---|---|---|
@@ -298,13 +312,20 @@ Each digit floats and tilts on its own, and only the last digit of the seconds r
 the centre against burn-in. It uses the picture that is on Home, darkened by 30%, and Home's 12- or 24-hour format, and
 it draws about 30 times a second. The weather and what is playing are at the foot.
 
+| Behind the dunes | Behind the hills of the observatory |
+|---|---|
+| <img src="docs/switches/clock_depth.jpg" width="370" alt="The floating clock over the dunes, the lower half of its digits hidden by the nearest one"> | <img src="docs/switches/wallpaper_horizons.jpg" width="370" alt="The floating clock at dusk, its digits half hidden by the hills below an observatory"> |
+
 Over some of the pictures the clock comes out from behind the mountains, or from behind the edge of the Earth: the theme
 says where their horizon is (`wallpaper_horizons`).
 
 ## A phone as the remote
 
-**Phone remote**, in the quick panel, shows a code. The phone's camera opens the page behind it: arrows, OK, Back, Home,
-volume, play and pause, power, and a line of text that is typed into the TV as you write it.
+<img src="docs/switches/phone_remote.jpg" width="640" alt="Phone remote on the TV: two steps, a code to scan with the phone's camera, and the buttons Done, Turn it off and New code">
+
+**Phone remote** is one of the buttons that can be added to the quick panel, holding OK on a square one. It shows a code,
+and the phone's camera opens the page behind it: arrows, OK, Back, Home, volume, play and pause, power, and a line of text
+that is typed into the TV as you write it.
 
 It is part of the [Add wallpapers](addons/add-wallpapers/) add-on. The TV serves the page itself, on your own network, at an
 address with a code of 12 letters in it, and stops when the TV is turned off or after half an hour without a press. It
@@ -347,7 +368,7 @@ Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.26
 by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
 that sends photos has been tried from a phone and from Chromium on a computer.
 
-The launcher's 456 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
+The launcher's 462 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
 
 ## Permissions

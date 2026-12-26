@@ -74,6 +74,26 @@ rule sit on its wanted list until a screenshot arrives.
 | `glow_snap` | <img src="switches/glow_snap.jpg" width="320" alt="glow_snap on a TV: the glow in Netflix red behind the dock"> |
 | `settings_key_clear_task` | <img src="switches/settings_key_clear_task.jpg" width="320" alt="settings_key_clear_task on a TV: the TV Settings screen the gear opens"> |
 | `settings_button_panel` | <img src="switches/settings_button_panel.jpg" width="320" alt="settings_button_panel on a TV: the quick settings panel opened from the on-screen Settings button"> |
+| `home_idle_picture_seconds` | <img src="switches/home_idle_picture_seconds.jpg" width="320" alt="home_idle_picture_seconds on a TV: Home left alone for 20 seconds, with only its wallpaper of dunes on the screen"> |
+| `wallpaper_by_light` | <img src="switches/wallpaper_by_light.jpg" width="320" alt="wallpaper_by_light on a TV: Match the time of day (light by day, dark at night) switched on in Launcher settings, Wallpaper"> |
+| `wallpaper_tint` | <img src="switches/wallpaper_tint.jpg" width="320" alt="wallpaper_tint on a TV: the quick settings panel in the purple and amber of the dunes behind it"> |
+| `wallpaper_channel_keys` | <img src="switches/wallpaper_channel_keys.jpg" width="320" alt="wallpaper_channel_keys on a TV: after Channel Up, one wallpaper fades into the next behind Home, the Milky Way into an aurora"> |
+| `status_icons` | <img src="switches/status_icons.jpg" width="320" alt="status_icons on a TV: a moon and 15 min beside Home's memory line while the sleep timer runs"> |
+| `tile_tilt` | <img src="switches/tile_tilt.jpg" width="320" alt="tile_tilt on a TV: TizenTube's tile turned a few degrees as focus arrives from the right, its left edge smaller than the other"> |
+| `nav_sounds` | <img src="switches/nav_sounds.jpg" width="320" alt="nav_sounds on a TV: Sounds switched on in Launcher settings, General"> |
+| `panel_power` | <img src="switches/panel_power.jpg" width="320" alt="panel_power on a TV: the power button beside the panel's gear, and the page it opens with Turn off now and Restart"> |
+| `now_playing` | <img src="switches/now_playing.jpg" width="320" alt="now_playing on a TV: the cover, title and artist of a song beside the weather, under Home's clock"> |
+| `panel_notifications` | <img src="switches/panel_notifications.jpg" width="320" alt="panel_notifications on a TV: the notifications page of the quick settings panel, two of the three blurred"> |
+| `recent_apps` | <img src="switches/recent_apps.jpg" width="320" alt="recent_apps on a TV: the five apps opened last, in a glass row over Home"> |
+| `home_weather` | <img src="switches/home_weather.jpg" width="320" alt="home_weather on a TV: 25 degrees, cloudy and rain around 3 PM, under Home's clock"> |
+| `app_content` | <img src="switches/app_content.jpg" width="320" alt="app_content on a TV: what is half watched in the focused app beside its name, over the dock, and under it how long is left"> |
+| `continue_watching` | <img src="switches/continue_watching.jpg" width="320" alt="continue_watching on a TV: a row under the dock with what is half watched, its last card blurred"> |
+| `focus_halo` | <img src="switches/focus_halo.jpg" width="320" alt="focus_halo on a TV: amber light behind the tile with focus"> |
+| `tile_corners` | <img src="switches/tile_corners.jpg" width="320" alt="tile_corners set to square on a TV: the dock's four tiles and the highlight with square corners"> |
+| `clock_depth` | <img src="switches/clock_depth.jpg" width="320" alt="clock_depth on a TV: the floating clock coming out from behind the dunes"> |
+| `wallpaper_horizons` | <img src="switches/wallpaper_horizons.jpg" width="320" alt="wallpaper_horizons on a TV: the floating clock behind the hills below an observatory"> |
+| `phone_remote` | <img src="switches/phone_remote.jpg" width="320" alt="phone_remote on a TV: the code to scan, with the address blurred and another code drawn over the real one"> |
+| `volume_bar` | <img src="switches/volume_bar.jpg" width="320" alt="volume_bar on a TV: the volume at 24, a glass bar at the right of Home"> |
 
 `icon_tiles` is a `config.xml` key rather than a theme key, as its type cell in the Keys table says: the
 launcher reads its package list from the built-in array (`AppAdapter.java` reads
