@@ -45,14 +45,15 @@ Home moves at 58 to 60.
 | App library | One row that scrolls sideways | Rows of six, with a tick on every app that is already on Home |
 | Launcher settings | One page | Four pages over the wallpaper, with every value in view |
 | Wallpaper, from the TV | Choosing a picture stops the rotation | Thumbnails, and the interval, the order, the names and the darkening of the rotation |
-| | Changed from Launcher settings | Also with the remote's Channel buttons, and sorted by the time of day: light ones in the morning, dark ones at night |
+| Next wallpaper | From Launcher settings | From Home too, with Channel Up and Down |
+| Wallpaper and the time of day | Named one by one in the theme | Sorted by themselves: light ones in the morning, dark ones at night |
 | The glass | Always the same blue | Tinted by the main colour of the wallpaper |
 | Your own photos | Copied into a theme's folder and pushed from a computer | Sent from a phone, and deleted on the TV |
 | When Home is idle | The clock, set in the theme's file | First the wallpaper by itself, then the clock, set on the TV too and floating over Home's pictures with the add-on |
-| The phone | | The TV's remote and keyboard |
+| A phone as the remote | No | Arrows, volume and typing, on a page that a code in the quick panel opens |
 | New versions | Built and sent from a computer | Found and installed from the TV |
 
-Everything in this table can be switched off, on the TV or in the theme's file.
+What the launcher does beyond its look can be switched off one thing at a time, on the TV or in the theme's file.
 
 The launcher gains 46 classes and no library: the glass and the motion are plain Java over the two AndroidX libraries
 CleanYourTV already uses, RecyclerView and DynamicAnimation.
@@ -129,8 +130,8 @@ no address, so OK opens its search with the title and the channel, where the vid
 nothing of what it plays, so there is nothing over it.
 
 The rest comes from [Home feed](addons/home-feed/), which reads Android TV's list and fetches the pictures. It also does
-something that the TV's stock home screen did: it tells each app you install to put its row on that list. An app
-installed after the stock home screen was switched off never hears it otherwise.
+something that the TV's stock home screen did: it tells an app that has nothing there to put its first row on that list.
+An app installed after the stock home screen was switched off never hears it otherwise.
 
 ## Tile menu and moving apps
 
