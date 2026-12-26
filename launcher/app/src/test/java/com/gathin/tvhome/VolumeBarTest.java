@@ -38,6 +38,15 @@ public class VolumeBarTest {
         assertEquals("the key says when it is let go", sure, VolumeBar.goes(true, 3, 100, 100));
     }
 
+    /** On a silent TV one press of Volume Down moves it, and brings the sound back a moment later: a single step, still. */
+    @Test
+    public void theSoundComingBackIsNotOneMoreStep() {
+        assertTrue(VolumeBar.stepped(34, 33, false));
+        assertFalse("the sound is back", VolumeBar.stepped(0, 34, true));
+        assertFalse("the sound is gone", VolumeBar.stepped(35, 0, true));
+        assertFalse("nothing left to move", VolumeBar.stepped(0, 0, false));
+    }
+
     /** With the bar off, a volume the launcher moves goes on showing Android's own. */
     @Test
     public void withoutItAndroidShowsItsOwn() {

@@ -149,7 +149,7 @@
          repeats, and the helpers never see the volume keys (Xiaomi MOEU0, Google TV 14): the first press steps
          once, a press or hold within those 4 s repeats as usual, and the remote buttons below work again once the
          pause ends. With gamepad_passthrough on too, filtering stays off while a gamepad is connected. A theme can
-         set it ("volume_pauses_filter"). -->
+         set it ("volume_pauses_filter"); with cool_glass it is also in Launcher settings, General. -->
     <bool name="volume_pauses_filter">false</bool>
 
     <!-- true: Channel Up/Down do nothing while Home is in front. Unhandled, they open the TV's Live TV app (Sony

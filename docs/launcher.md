@@ -137,6 +137,12 @@ into the open section, Left comes back to its name.
   transitions; they may use more memory) once animations are on.
 - With `cool_glass`: **Sounds** (`nav_sounds`) and **Notifications in the quick panel** (`panel_notifications`) on or off.
 - With `cool_glass` and the key helper: **Glass volume bar** (`volume_bar`) on or off, see [below](#the-volume-in-glass).
+- With `cool_glass`, the key helper and `key_filter`: **Held volume keeps going, after a first press** (`volume_pauses_filter`)
+  on or off. For a TV where a held volume key moves one step while the helper is on. Each change of volume then sets the helper
+  aside for a while, in which a held key goes on as usual, and the remote's buttons that the helper answers do what the TV
+  itself does with them, which may be nothing. It is 4 seconds. With the glass volume bar it is 3 from the last step, and
+  begins once the volume keys have been still for 0.6 seconds, so that none of several quick presses is lost; Mute and the
+  phone remote do not begin it. A key pressed at the very moment that the helper comes back may be lost.
 - With `cool_glass`, the key helper, Android 13 or later and the [Add wallpapers](../addons/add-wallpapers/) add-on:
   **Phone remote, as a button of the quick panel** (`phone_remote`) on or off. Switched on it shows the code for the phone; hold OK on a button of the panel to have it
   there from then on.

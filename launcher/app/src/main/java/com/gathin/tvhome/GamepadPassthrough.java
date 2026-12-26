@@ -28,11 +28,19 @@ import android.view.InputDevice;
  */
 final class GamepadPassthrough extends BroadcastReceiver implements InputManager.InputDeviceListener, Runnable {
     static final long PAUSE_MS = 4000;
+    /**
+     * With volume_bar, which knows of each step: the volume keys have to be still for so long first, and it then lasts for so long
+     * after the last of them. Android loses a volume key that comes less than 150 ms before the filter goes or comes back, so
+     * neither is to happen between two presses. (Without the wait, on an MT5867, one in three of the second of two quick ones.)
+     */
+    private static final long STILL_MS = 600, ASIDE_MS = 3000;
 
     private final AccessibilityService service;
     private final InputManager input;
     private final Config config;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable aside = () -> pause(ASIDE_MS);
+    private boolean paused;
 
     private GamepadPassthrough(AccessibilityService service, Config config) {
         this.service = service;
@@ -57,14 +65,35 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
     void stop() {
         input.unregisterInputDeviceListener(this);
         if (config.volumePausesFilter) service.unregisterReceiver(this);
-        handler.removeCallbacks(this);
+        handler.removeCallbacksAndMessages(null);
     }
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (service instanceof HomeKeyService && VolumeBar.on()) return;   // it tells of each step before this does
+        pause(PAUSE_MS);
+    }
+
+    boolean pauses() {
+        return config.volumePausesFilter;
+    }
+
+    /** volume_bar has seen a key move the volume. */
+    void stepped() {
+        if (paused) {
+            pause(ASIDE_MS);
+        } else if (config.volumePausesFilter) {
+            handler.removeCallbacks(aside);
+            handler.postDelayed(aside, STILL_MS);
+        }
+    }
+
+    private void pause(long ms) {
+        if (!config.volumePausesFilter) return;
         handler.removeCallbacks(this);
-        handler.postDelayed(this, PAUSE_MS);
-        set(false);
+        handler.postDelayed(this, ms);
+        if (!paused) set(false);
+        paused = true;
     }
 
     /**
@@ -89,10 +118,15 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
     /** Filtering as the gamepads want it; also a pause's end. */
     @Override
     public void run() {
+        paused = false;
         set(!(config.gamepadPassthrough && gamepadConnected()));
     }
 
     private void set(boolean filter) {
+        set(service, filter);
+    }
+
+    static void set(AccessibilityService service, boolean filter) {
         AccessibilityServiceInfo info = service.getServiceInfo();
         if (info == null) return;
         boolean filtering = (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;

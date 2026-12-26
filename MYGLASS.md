@@ -202,7 +202,12 @@ Android shows a bar of its own at the same moment, and no app can stop it, so th
 that hangs from the edge of the screen, lets go once Android's is hidden under it, and joins the edge again before that one
 leaves. It is made for TVs whose own bar is at the right, as Android TV's is; on another it can be switched off.
 
-The key helper draws it, and keeps it ready out of sight so that it is there in time over any app. In recordings of the TV
+On some TVs, the one below among them, a held volume key moves a single step while the key helper is on: Android keeps that
+key from being repeated. **Held volume keeps going, after a first press**, in Launcher settings, sets the helper aside from 0.6
+seconds after a press until 3 seconds after the last step, and a key held in that time goes on as usual. Meanwhile the button
+that opens the quick panel does nothing on this TV, and a key pressed at the very moment that the helper comes back may be lost.
+
+The key helper draws the bar, and keeps it ready out of sight so that it is there in time over any app. In recordings of the TV
 at 60 frames a second, inside an app that was already open, Android's bar was seen for one frame at most.
 
 ## App library
@@ -370,7 +375,7 @@ Challenger 2K Smart TV (KTC, MediaTek mt5867, 1 GB), Google TV 14, build UKN7.26
 by frame, Home moves at 58 to 60 frames a second there and the menus at 54 to 60. No other TV has been tried. The page
 that sends photos has been tried from a phone and from Chromium on a computer.
 
-The launcher's 464 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
+The launcher's 465 unit tests pass and lint reports no errors. The APK is about 810 KB. The new labels are in English and
 Spanish; with the TV in another language they show in English.
 
 ## Permissions

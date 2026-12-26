@@ -823,6 +823,7 @@ final class Config {
         backOpensClock = choices.getBoolean("back_opens_clock", backOpensClock);
         floatingClock = choices.getBoolean("floating_clock", floatingClock);
         clockWallpaper = choices.getBoolean("clock_wallpaper", clockWallpaper);
+        volumePausesFilter = choices.getBoolean(Extras.HOLD_KEY, volumePausesFilter);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
