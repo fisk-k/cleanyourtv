@@ -11,6 +11,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.InputDevice;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Stops HomeKeyService and InputKeyService filtering keys while a game controller is connected. With key filtering on,
  * Android routes every key through the accessibility layer and re-injects the ones the service passes on, and games
@@ -22,18 +25,21 @@ import android.view.InputDevice;
  * window policy changes volume once per press while any service filters keys, and a held volume key never repeats;
  * the services never see the volume keys, so consume_volume_keys cannot repeat them either. The first press steps
  * once, a press or hold within PAUSE_MS repeats as usual, and the remote buttons work again once the pause ends. Off by
- * default (volume_pauses_filter).
+ * default (volume_pauses_filter), but for cool_glass, where a held volume key is always to go on: see STILL_MS.
  *
  * Started only with key_filter on too: with it off the services never filter, and this must not turn filtering back on.
  */
 final class GamepadPassthrough extends BroadcastReceiver implements InputManager.InputDeviceListener, Runnable {
     static final long PAUSE_MS = 4000;
     /**
-     * With volume_bar, which knows of each step: the volume keys have to be still for so long first, and it then lasts for so long
-     * after the last of them. Android loses a volume key that comes less than 150 ms before the filter goes or comes back, so
+     * With cool_glass, where VolumeBar tells of each step: the volume keys have to be still for so long first, and it then lasts for
+     * so long after the last of them. Android loses a volume key that comes less than 150 ms before the filter goes or comes back, so
      * neither is to happen between two presses. (Without the wait, on an MT5867, one in three of the second of two quick ones.)
      */
     private static final long STILL_MS = 600, ASIDE_MS = 3000;
+
+    /** The helpers at work: Android repeats a held volume key only while none of them filters. */
+    private static final List<GamepadPassthrough> RUNNING = new ArrayList<>(2);
 
     private final AccessibilityService service;
     private final InputManager input;
@@ -58,11 +64,13 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
             // A protected system broadcast, so Android 14 needs no exported flag.
             service.registerReceiver(g, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
         }
+        RUNNING.add(g);
         g.run();
         return g;
     }
 
     void stop() {
+        RUNNING.remove(this);
         input.unregisterInputDeviceListener(this);
         if (config.volumePausesFilter) service.unregisterReceiver(this);
         handler.removeCallbacksAndMessages(null);
@@ -70,16 +78,17 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (service instanceof HomeKeyService && VolumeBar.on()) return;   // it tells of each step before this does
-        pause(PAUSE_MS);
+        if (VolumeBar.on()) return;   // it tells of each step before this does
+        if (config.coolGlass) step();
+        else pause(PAUSE_MS);
     }
 
-    boolean pauses() {
-        return config.volumePausesFilter;
+    /** A volume key that no helper was shown has moved the volume, or tried to. */
+    static void stepped() {
+        for (GamepadPassthrough helper : RUNNING) helper.step();
     }
 
-    /** volume_bar has seen a key move the volume. */
-    void stepped() {
+    private void step() {
         if (paused) {
             pause(ASIDE_MS);
         } else if (config.volumePausesFilter) {
@@ -123,10 +132,6 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
     }
 
     private void set(boolean filter) {
-        set(service, filter);
-    }
-
-    static void set(AccessibilityService service, boolean filter) {
         AccessibilityServiceInfo info = service.getServiceInfo();
         if (info == null) return;
         boolean filtering = (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
@@ -136,6 +141,7 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
             RemoteKeys.release(service);
             // consume_volume_keys: the held key's UP will not come either, so end its repeat too.
             VolumeKeys.stop();
+            VolumeBar.unseen();
         }
         info.flags ^= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         service.setServiceInfo(info);

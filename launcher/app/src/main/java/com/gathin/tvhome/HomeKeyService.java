@@ -274,21 +274,8 @@ public class HomeKeyService extends AccessibilityService {
         armStandbyExit();
         holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
         holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
-        // gamepad_passthrough and volume_pauses_filter, off by default.
+        // gamepad_passthrough, off by default, and volume_pauses_filter, on with cool_glass.
         if (gamepads == null) gamepads = GamepadPassthrough.start(this, config);
-    }
-
-    /** The switch for volume_pauses_filter has been moved, in Launcher settings. */
-    void pauses(Config config) {
-        if (config.volumePausesFilter == (gamepads != null && gamepads.pauses())) return;
-        if (gamepads != null) gamepads.stop();
-        gamepads = GamepadPassthrough.start(this, config);
-        if (gamepads == null && config.keyFilter) GamepadPassthrough.set(this, true);   // it may have been in the middle of a pause
-    }
-
-    /** volume_bar has seen a key move the volume: one that is held down a moment later is to go on moving it. */
-    void volumeStepped() {
-        if (gamepads != null) gamepads.stepped();
     }
 
     /** A tap's target: the "front:" entry while the button's own app is already in front, else the usual one. */

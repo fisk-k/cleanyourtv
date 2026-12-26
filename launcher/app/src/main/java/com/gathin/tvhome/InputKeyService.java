@@ -57,7 +57,7 @@ public class InputKeyService extends AccessibilityService {
         holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
         frontAppKeys = RemoteKeys.parseFrontAppKeys(config.appKeys);
         frontAppScancodes = RemoteKeys.parseFrontAppScancodes(config.appKeys);
-        // gamepad_passthrough and volume_pauses_filter, off by default.
+        // gamepad_passthrough, off by default, and volume_pauses_filter, on with cool_glass.
         if (gamepads == null) gamepads = GamepadPassthrough.start(this, config);
     }
 

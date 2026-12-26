@@ -202,7 +202,7 @@ public final class LauncherSettingsActivity extends Activity {
         if (!config.coolGlass) {
             for (int id : new int[] {R.id.byLightChoice, R.id.idlePictureGroup, R.id.tintChoice, R.id.statusChoice, R.id.tiltChoice,
                     R.id.soundsChoice, R.id.nowChoice, R.id.recentChoice, R.id.noticesChoice, R.id.continueChoice, R.id.contentChoice,
-                    R.id.weatherChoice, R.id.cityChoice, R.id.lookChoice, R.id.phoneRemoteChoice, R.id.volumeBarChoice, R.id.volumeHoldChoice}) findViewById(id).setVisibility(View.GONE);
+                    R.id.weatherChoice, R.id.cityChoice, R.id.lookChoice, R.id.phoneRemoteChoice, R.id.volumeBarChoice}) findViewById(id).setVisibility(View.GONE);
             return;
         }
         findViewById(R.id.lookChoice).setOnClickListener(v -> {
@@ -230,12 +230,6 @@ public final class LauncherSettingsActivity extends Activity {
         toggle(R.id.volumeBarChoice, Extras.VOLUME_KEY, () -> config.extras.volumeBar);
         rows.add(() -> VolumeBar.prepare(HomeKeyService.running, config));
         findViewById(R.id.volumeBarChoice).setVisibility(HomeKeyService.running != null ? View.VISIBLE : View.GONE);
-        // Android repeats a held volume key only while the helper does not filter keys, so it steps aside for a few seconds.
-        toggle(R.id.volumeHoldChoice, Extras.HOLD_KEY, () -> config.volumePausesFilter);
-        rows.add(() -> {
-            if (HomeKeyService.running != null) HomeKeyService.running.pauses(config);
-        });
-        findViewById(R.id.volumeHoldChoice).setVisibility(HomeKeyService.running != null && config.keyFilter ? View.VISIBLE : View.GONE);
         toggle(R.id.phoneRemoteChoice, Extras.REMOTE_KEY, () -> config.extras.phoneRemote);
         rows.add(() -> PhoneRemote.prepare(HomeKeyService.running, config));
         findViewById(R.id.phoneRemoteChoice).setOnClickListener(v -> {

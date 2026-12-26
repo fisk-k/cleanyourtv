@@ -137,12 +137,6 @@ into the open section, Left comes back to its name.
   transitions; they may use more memory) once animations are on.
 - With `cool_glass`: **Sounds** (`nav_sounds`) and **Notifications in the quick panel** (`panel_notifications`) on or off.
 - With `cool_glass` and the key helper: **Glass volume bar** (`volume_bar`) on or off, see [below](#the-volume-in-glass).
-- With `cool_glass`, the key helper and `key_filter`: **Held volume keeps going, after a first press** (`volume_pauses_filter`)
-  on or off. For a TV where a held volume key moves one step while the helper is on. Each change of volume then sets the helper
-  aside for a while, in which a held key goes on as usual, and the remote's buttons that the helper answers do what the TV
-  itself does with them, which may be nothing. It is 4 seconds. With the glass volume bar it is 3 from the last step, and
-  begins once the volume keys have been still for 0.6 seconds, so that none of several quick presses is lost; Mute and the
-  phone remote do not begin it. A key pressed at the very moment that the helper comes back may be lost.
 - With `cool_glass`, the key helper, Android 13 or later and the [Add wallpapers](../addons/add-wallpapers/) add-on:
   **Phone remote, as a button of the quick panel** (`phone_remote`) on or off. Switched on it shows the code for the phone; hold OK on a button of the panel to have it
   there from then on.
@@ -240,10 +234,23 @@ Android shows a bar of its own at the same moment and no app can stop it, so thi
 drop that hangs from the edge of the screen, lets go once Android's own is under it, and joins the edge again before that one
 leaves. A TV whose own bar is somewhere else, or of another size, would show both: leave it off there.
 
-To be there in time over any app, its window is made when the helper starts and waits unseen, and with `volume_bar` on the
-helper is told when a window of Android's own interface (`com.android.systemui`) opens, the volume bar being one. It is told
-of no other app's windows and never of what is in them. On many TVs the volume keys do not reach the helper: a single step may
-then be a key that is still held down, so the bar stays a little over a second longer.
+To be there in time over any app, its window is made when the helper starts and waits unseen, and the helper is told when a
+window of Android's own interface (`com.android.systemui`) opens, the volume bar being one. It is told of no other app's
+windows and never of what is in them. On many TVs the volume keys do not reach the helper: a single step may then be a key that
+is still held down, so the bar stays a little over a second longer.
+
+With the switch off, the TV's own bar is the only one.
+
+### Holding a volume key
+
+While a key helper filters the remote's keys, many TVs move a held volume key a single step. With `cool_glass` a held key goes on
+all the same, whichever bar is on: press once, wait a moment and hold. For that the helper steps aside for 3 seconds, counted
+again from each step, once the volume keys have been still for 0.6 seconds, so that none of several quick presses is lost.
+Meanwhile the remote's buttons that the helper answers do what the TV itself does with them, which may be nothing, and a key
+pressed at the very moment that the helper comes back may be lost. Neither Mute nor a volume key that the TV shows to the helper
+begins it.
+
+It has no switch on the TV. `"volume_pauses_filter": false` in a theme leaves it out.
 
 ## Languages
 

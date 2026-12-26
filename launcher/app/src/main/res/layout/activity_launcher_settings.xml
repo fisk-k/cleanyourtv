@@ -164,7 +164,6 @@
                         <TextView android:id="@+id/soundsChoice" style="@style/Switch.SettingsRow" android:text="@string/nav_sounds_label" />
                         <TextView android:id="@+id/noticesChoice" style="@style/Switch.SettingsRow" android:text="@string/panel_notifications_label" />
                         <TextView android:id="@+id/volumeBarChoice" style="@style/Switch.SettingsRow" android:text="@string/volume_bar_label" />
-                        <TextView android:id="@+id/volumeHoldChoice" style="@style/Switch.SettingsRow" android:text="@string/volume_hold_label" />
                         <TextView android:id="@+id/phoneRemoteChoice" style="@style/Switch.SettingsRow" android:text="@string/phone_remote_label" />
                         <TextView android:id="@+id/openOnStartChoice" style="@style/SettingsRow" android:visibility="gone" />
                     </LinearLayout>

@@ -88,7 +88,6 @@
     <string name="clock_depth_label">Reloj flotante detrás de las montañas</string>
     <string name="updates_label">Buscar una versión nueva</string>
     <string name="volume_bar_label">Barra de volumen de cristal</string>
-    <string name="volume_hold_label">Volumen mantenido, tras una primera pulsación</string>
     <string name="phone_remote_label">Mando en el móvil, como botón del panel rápido</string>
     <string name="phone_remote_tile">Mando en el móvil</string>
 </resources>

@@ -43,6 +43,9 @@ import androidx.dynamicanimation.animation.SpringForce;
  * comes on in one frame; the processor draws it, as the graphics chip would have to be woken for so few pixels. That
  * Android's bar opens is heard from the window itself: the new volume is told of half a second late to an app that is not on
  * the screen. For the same reason it looks at the volume by itself for as long as it is seen, and only then.
+ *
+ * With volume_bar off there is no window, and Android's own bar is the one that is seen. The rest goes on: it is how a held volume
+ * key goes on too (GamepadPassthrough), and that is not to depend on which bar one likes.
  */
 final class VolumeBar extends BroadcastReceiver {
     /** In dp. Android's own is 48 by 273, 24 from the right edge and half way up. */
@@ -65,6 +68,8 @@ final class VolumeBar extends BroadcastReceiver {
     private static VolumeBar running;
 
     private final HomeKeyService helper;
+    /** volume_bar: whether there is a bar, or it only watches. */
+    private final boolean drawn;
     private final AudioManager audio;
     private final WindowManager windows;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -73,36 +78,40 @@ final class VolumeBar extends BroadcastReceiver {
     private Gauge gauge;
     /** What the window was made for: letters, language and density. */
     private Configuration madeFor;
-    /** Whether it is on the screen, and what it says there. */
+    /** Whether a bar is on the screen, this one or Android's, and what it says there. */
     private boolean up, quiet;
     private int volume, most;
     /** When the bar came, and how many times the volume has moved since, that one included. */
     private long came;
     private int moves;
-    /** When a key of the volume was last seen here, and when that was Mute: every TV shows the helper that one, and few the other two. */
-    private long seen, muted;
-    /** Whether Android's own bar has come too, as it does for a key and not for the phone remote. */
-    private boolean both;
-    private final Runnable join = () -> gauge.join(), leave = () -> gauge.go(this::rest), look = this::look;
+    /** When a volume key was last seen here, and whether it is still down. Every TV shows the helper Mute; many take the other two first. */
+    private long seen;
+    private boolean held;
+    private final Runnable join = () -> gauge.join(), leave = this::leave, look = this::look;
 
-    private VolumeBar(HomeKeyService helper) {
+    private VolumeBar(HomeKeyService helper, boolean drawn) {
         this.helper = helper;
+        this.drawn = drawn;
         audio = helper.getSystemService(AudioManager.class);
         windows = helper.getSystemService(WindowManager.class);
+        if (audio == null) return;
+        volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        quiet = audio.isStreamMute(AudioManager.STREAM_MUSIC);
     }
 
-    /** Begins or ends as volume_bar says, when the helper starts and when the switch is moved. */
+    /** Begins or ends when the helper does, and draws or not as volume_bar says, when its switch is moved too. */
     static void prepare(HomeKeyService helper, Config config) {
-        boolean on = helper != null && config.coolGlass && config.extras.volumeBar;
+        boolean drawn = config.extras.volumeBar;
+        boolean on = helper != null && config.coolGlass && (drawn || config.keyFilter && config.volumePausesFilter);
         if (running != null && !on && running.helper == helper) running.listen(false, config.keyFilter);
-        if (running != null && (!on || running.helper != helper)) stop();
+        if (running != null && (!on || running.helper != helper || running.drawn != drawn)) stop();
         if (!on || running != null) return;
-        running = new VolumeBar(helper);
+        running = new VolumeBar(helper, drawn);
         running.listen(true, config.keyFilter);
         IntentFilter filter = new IntentFilter(CHANGED);
         filter.addAction(MUTED);
         helper.registerReceiver(running, filter);
-        running.add();
+        if (drawn) running.add();
     }
 
     static void stop() {
@@ -130,13 +139,14 @@ final class VolumeBar extends BroadcastReceiver {
         helper.setServiceInfo(info);
     }
 
+    /** Whether it watches, with a bar or without. */
     static boolean on() {
         return running != null;
     }
 
     /** What to ask Android for along with a change of volume that no key began: its own bar, unless this one shows it. */
     static int flags() {
-        return running == null ? AudioManager.FLAG_SHOW_UI : 0;
+        return running == null || !running.drawn ? AudioManager.FLAG_SHOW_UI : 0;
     }
 
     /** A volume key, on a TV that shows them to the helper: as it goes down the bar is there before Android's is. */
@@ -144,26 +154,34 @@ final class VolumeBar extends BroadcastReceiver {
         if (running == null) return;
         int way = VolumeKeys.direction(event.getKeyCode());
         if (way == 0 && event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_MUTE) return;
+        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        if (!down && !running.held) return;   // of a key that went down unseen: Android lets a few of those through
+        running.held = down;
         running.seen = SystemClock.uptimeMillis();
-        if (way == 0) running.muted = running.seen;
-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) running.show(way, false);
+        if (down && event.getRepeatCount() == 0) running.show(way, false);
         else if (running.up) running.stay();
     }
 
-    private static boolean just(long then) {
-        return SystemClock.uptimeMillis() - then < KEY_MS;
+    /** No more keys are shown to the helper for now, not even the one that is down being let go of. */
+    static void unseen() {
+        if (running != null) running.held = false;
+    }
+
+    /** Whether a key that is seen moves it: held, it goes on by itself, and it says when it is let go of. */
+    private boolean told() {
+        return held || SystemClock.uptimeMillis() - seen < KEY_MS;
     }
 
     /** A window that has just opened, which may be Android's own bar. */
     static void opened(AccessibilityEvent event) {
         if (running == null || !androids(event.getPackageName(), event.getClassName())) return;
         long now = SystemClock.uptimeMillis();
-        running.both = true;
-        // Not for Mute, which nobody holds. A busy TV is slow to open this, but it stays for longer than that: it was Mute that opened it.
-        if (now - running.muted > JOINS_MS) running.helper.volumeStepped();
-        // This one is here already, after the last key or for the phone remote: it begins again, from the edge, with that one under it.
+        // Not for a key that is seen, Mute among them. A busy TV is slow to open this, but it stays for longer than that: it was that key
+        // that opened it.
+        if (!running.held && now - running.seen > JOINS_MS) GamepadPassthrough.stepped();
+        // After the last key, or for the phone remote, this one is here already: it begins again, from the edge, with that one under it.
         if (running.up && now - running.came > COMES_MS) {
-            running.gauge.there = false;
+            if (running.drawn) running.gauge.there = false;
             running.came = now;
             running.moves = 1;
         }
@@ -197,7 +215,7 @@ final class VolumeBar extends BroadcastReceiver {
         boolean fresh = !up, wasQuiet = quiet;
         int before = volume;
         if (fresh && madeFor != null && madeFor.diff(helper.getResources().getConfiguration()) != 0) remove();
-        if (window == null && !add()) return;
+        if (drawn && window == null && !add()) return;
         most = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
         quiet = audio.isStreamMute(AudioManager.STREAM_MUSIC);
@@ -205,17 +223,23 @@ final class VolumeBar extends BroadcastReceiver {
             up = true;
             moves = 0;
             came = SystemClock.uptimeMillis();
+            handler.postDelayed(look, LOOKS_MS);
+        }
+        if (drawn) draw(way, late, fresh);
+        boolean step = stepped(before, volume, quiet != wasQuiet);
+        if (fresh || step && SystemClock.uptimeMillis() - came > COMES_MS) moves++;   // the bar may come a little before what it tells
+        if (step && !told()) GamepadPassthrough.stepped();
+        stay();
+    }
+
+    private void draw(int way, boolean late, boolean fresh) {
+        if (fresh) {
             gauge.wake();
             opacity(1f);
-            handler.postDelayed(look, LOOKS_MS);
         }
         gauge.set(volume, most, quiet || volume == 0, !fresh);
         gauge.come(late);
         if (way > 0 && volume >= most || way < 0 && volume <= 0) gauge.push(way);
-        boolean step = stepped(before, volume, quiet != wasQuiet);
-        if (fresh || step && SystemClock.uptimeMillis() - came > COMES_MS) moves++;   // the bar may come a little before what it tells
-        if (step && both) helper.volumeStepped();
-        stay();
     }
 
     /** Whether it has moved, and not only fallen silent or been heard again: Android sees to that by itself, a moment after Volume Down. */
@@ -230,12 +254,17 @@ final class VolumeBar extends BroadcastReceiver {
     private void stay() {
         handler.removeCallbacks(join);
         handler.removeCallbacks(leave);
-        handler.postDelayed(join, JOINS_MS);
-        handler.postDelayed(leave, goes(just(seen), moves, volume, most));
+        if (drawn) handler.postDelayed(join, JOINS_MS);
+        handler.postDelayed(leave, goes(told(), moves, volume, most));
     }
 
-    static int goes(boolean seen, int moves, int now, int most) {
-        return seen || moves > 1 && now > 0 && now < most ? GOES_MS : GOES_MS + UNSURE_MS;
+    static int goes(boolean told, int moves, int now, int most) {
+        return told || moves > 1 && now > 0 && now < most ? GOES_MS : GOES_MS + UNSURE_MS;
+    }
+
+    private void leave() {
+        if (drawn) gauge.go(this::rest);
+        else rest();
     }
 
     private boolean add() {
@@ -278,7 +307,7 @@ final class VolumeBar extends BroadcastReceiver {
     /** Out of sight, and ready for the next time. */
     private void rest() {
         handler.removeCallbacksAndMessages(null);
-        up = both = false;
+        up = false;
         if (window == null) return;
         opacity(0f);
         gauge.sleep();

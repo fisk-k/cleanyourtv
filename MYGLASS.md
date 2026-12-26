@@ -39,7 +39,7 @@ Home moves at 58 to 60.
 | Under the clock | Nothing | The weather, and the song or film an app is playing |
 | Moving an app | Tiles jump to their new place; the hint goes away after a few seconds | Tiles slide to make room; the hint stays until you finish |
 | An app's tile | Its own name and banner | Another name, a picture sent from a phone, or a folder with several apps |
-| Volume | The TV's own bar | A glass bar in its place, over any app |
+| Volume | The TV's own bar. On many TVs a held key moves one step | A glass bar in its place, over any app, or the TV's own if you prefer. A held key goes on after a first press |
 | Quick settings panel | Five rows: TV settings, Display, Network, Apps, Launcher settings | Those, plus power, notifications, what is playing, the screensaver, the Wi-Fi signal, the TV's inputs, a sleep timer, accessibility and Bluetooth. Its buttons can be moved and changed |
 | Sleep timer | An [add-on](addons/sleep-timer/) with its own tile | A button in the panel |
 | App library | One row that scrolls sideways | Rows of six, with a tick on every app that is already on Home |
@@ -200,15 +200,16 @@ top and the loudspeaker at the foot, crossed out with the sound off.
 
 Android shows a bar of its own at the same moment, and no app can stop it, so this one covers it. It comes in as a drop
 that hangs from the edge of the screen, lets go once Android's is hidden under it, and joins the edge again before that one
-leaves. It is made for TVs whose own bar is at the right, as Android TV's is; on another it can be switched off.
+leaves. It is made for TVs whose own bar is at the right, as Android TV's is. **Glass volume bar**, in Launcher settings,
+switches it off, and the TV's own bar is then the only one.
 
-On some TVs, the one below among them, a held volume key moves a single step while the key helper is on: Android keeps that
-key from being repeated. **Held volume keeps going, after a first press**, in Launcher settings, sets the helper aside from 0.6
-seconds after a press until 3 seconds after the last step, and a key held in that time goes on as usual. Meanwhile the button
-that opens the quick panel does nothing on this TV, and a key pressed at the very moment that the helper comes back may be lost.
+On many TVs, the one below among them, a held volume key moves a single step while a key helper is on: Android keeps that key
+from being repeated. MyGlass has it go on, whichever bar you use: press once, wait a moment and hold. For that its helper steps
+aside from 0.6 seconds after a press until 3 seconds after the last step. Meanwhile the button that opens the quick panel does
+nothing on this TV, and a key pressed at the very moment that the helper comes back may be lost.
 
 The key helper draws the bar, and keeps it ready out of sight so that it is there in time over any app. In recordings of the TV
-at 60 frames a second, inside an app that was already open, Android's bar was seen for one frame at most.
+at 60 frames a second, inside an app that was already open, Android's bar was seen for two frames at most, still faint.
 
 ## App library
 
@@ -393,9 +394,9 @@ Three add-ons ask for `INTERNET`, and each says in its own page what it asks and
 [Add wallpapers](addons/add-wallpapers/) to answer the phone on your own network, [Home feed](addons/home-feed/) for the
 weather and the pictures that apps publish, and [MyGlass updates](addons/updates/) for this repository's releases.
 
-The key helper is an accessibility service that CleanYourTV already had. It is off unless you turn it on. With the glass
-volume bar on, it is also told when a window of Android's own interface opens, which is how it knows that Android's volume bar
-is coming. It is told of no other app's windows, and never of what is in them.
+The key helper is an accessibility service that CleanYourTV already had. It is off unless you turn it on. It is also told when a
+window of Android's own interface opens, which is how it knows that Android's volume bar is coming. It is told of no other
+app's windows, and never of what is in them.
 
 ## Build and install
 

@@ -92,7 +92,6 @@
     <string name="clock_depth_label">Floating clock behind the mountains</string>
     <string name="updates_label">Look for a new version</string>
     <string name="volume_bar_label">Glass volume bar</string>
-    <string name="volume_hold_label">Held volume keeps going, after a first press</string>
     <string name="phone_remote_label">Phone remote, as a button of the quick panel</string>
     <string name="phone_remote_tile">Phone remote</string>
 </resources>

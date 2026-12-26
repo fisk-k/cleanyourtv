@@ -212,7 +212,7 @@ final class Config {
     final boolean gamepadPassthrough;
     /** With keyFilter on, the key services swallow Volume Up/Down and repeat a held one themselves (consume_volume_keys). */
     final boolean consumeVolumeKeys;
-    /** With keyFilter on, a volume change stops the key services filtering for a few seconds (volume_pauses_filter). */
+    /** With keyFilter on, a volume change stops the key services filtering for a few seconds, for a held key to go on (volume_pauses_filter). */
     final boolean volumePausesFilter;
     /** Channel Up/Down do nothing while Home is in front, instead of opening the TV's Live TV app. */
     final boolean homeIgnoreChannelKeys;
@@ -803,6 +803,8 @@ final class Config {
             glowStyle = string(json, "glow_style", glowStyle);
             glassStyle = string(json, "glass_style", glassStyle);
         }
+        // With cool_glass a held volume key always goes on: only a theme can say no.
+        if (json == null || !json.has("volume_pauses_filter")) volumePausesFilter |= coolGlass;
         // A top-bar app is moved there, not copied: it leaves the grid.
         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
         // A theme push or reset invalidates choices made on the TV. On first use, remember the
@@ -823,7 +825,6 @@ final class Config {
         backOpensClock = choices.getBoolean("back_opens_clock", backOpensClock);
         floatingClock = choices.getBoolean("floating_clock", floatingClock);
         clockWallpaper = choices.getBoolean("clock_wallpaper", clockWallpaper);
-        volumePausesFilter = choices.getBoolean(Extras.HOLD_KEY, volumePausesFilter);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.

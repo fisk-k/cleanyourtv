@@ -25,8 +25,6 @@ final class Extras {
     static final String DEPTH_KEY = "clock_depth";
     static final String REMOTE_KEY = "phone_remote";
     static final String VOLUME_KEY = "volume_bar";
-    /** Config's own too, set in Launcher settings: a held volume key goes on after a first press. */
-    static final String HOLD_KEY = "volume_pauses_filter";
     /** Config's own keys that "Look" sets (LookPanel): they are read with the rest of Config, and cleared with these. */
     static final String GLASS_KEY = "glass_style", WHITE_KEY = "cinematic_white_focus", COLOUR_KEY = "app_glow", BAND_KEY = "dock_band", TITLE_KEY = "dock_title",
             DOTS_KEY = "cinematic_dots";
@@ -34,7 +32,7 @@ final class Extras {
     /** What Launcher settings can set over the theme, as Config's own list. */
     static final String[] ON_TV_KEYS = {IDLE_PICTURE_KEY, BY_LIGHT_KEY, TINT_KEY, STATUS_KEY, TILT_KEY, SOUNDS_KEY,
             NOW_KEY, NOTICES_KEY, RECENT_KEY, WEATHER_KEY, APP_CONTENT_KEY, CONTINUE_KEY, HALO_KEY, CORNERS_KEY, DEPTH_KEY, REMOTE_KEY,
-            VOLUME_KEY, HOLD_KEY, GLASS_KEY, WHITE_KEY, COLOUR_KEY, BAND_KEY, TITLE_KEY, DOTS_KEY};
+            VOLUME_KEY, GLASS_KEY, WHITE_KEY, COLOUR_KEY, BAND_KEY, TITLE_KEY, DOTS_KEY};
 
     static final Extras NONE = new Extras(0, false, false, false, false, false, false, false, false, false, false, false, false, false, true, "round", false,
             java.util.Collections.emptyMap(), false, false);
